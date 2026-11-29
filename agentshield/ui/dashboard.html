@@ -141,6 +141,56 @@
             </div>
         </div>
 
+        <!-- Interactive Framework Integration Hub (How to Connect Any Agent) -->
+        <div class="card-white rounded-2xl p-5 border border-slate-200 space-y-4 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div class="flex items-center space-x-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-sm font-bold text-indigo-600">
+                        🔌
+                    </span>
+                    <div>
+                        <h4 class="text-sm font-extrabold text-slate-900">Framework Integration Hub</h4>
+                        <p class="text-xs text-slate-500">Copy-paste 1-line setup for your specific AI framework or IDE:</p>
+                    </div>
+                </div>
+                <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-200/60 mono">Zero SDK Required</span>
+            </div>
+
+            <!-- Framework Pills Bar -->
+            <div class="flex flex-wrap gap-2 text-xs font-bold" id="framework-pills">
+                <button onclick="selectFramework('crewai')" id="fw-btn-crewai" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white shadow-sm transition active:scale-95">
+                    🤖 CrewAI
+                </button>
+                <button onclick="selectFramework('langchain')" id="fw-btn-langchain" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95">
+                    🦜 LangChain / LangGraph
+                </button>
+                <button onclick="selectFramework('autogen')" id="fw-btn-autogen" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95">
+                    ⚡ AutoGen
+                </button>
+                <button onclick="selectFramework('python')" id="fw-btn-python" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95">
+                    🐍 OpenAI (Python)
+                </button>
+                <button onclick="selectFramework('nodejs')" id="fw-btn-nodejs" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95">
+                    🟨 Node.js / TS
+                </button>
+                <button onclick="selectFramework('cursor')" id="fw-btn-cursor" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95">
+                    💻 Cursor & VS Code
+                </button>
+            </div>
+
+            <!-- Framework Code Block Display -->
+            <div class="p-4 rounded-xl bg-slate-900 text-slate-200 mono text-xs space-y-2 shadow-inner">
+                <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
+                    <span id="fw-title" class="font-bold text-slate-300">CrewAI Agent Protection</span>
+                    <button id="fw-copy-btn" onclick="copyFwCode()" class="text-cyan-400 hover:text-cyan-300 font-bold flex items-center space-x-1">
+                        <span>Copy Code</span>
+                    </button>
+                </div>
+                <pre id="fw-code" class="text-[11px] text-indigo-300 overflow-x-auto whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+            <p id="fw-desc" class="text-[11px] text-slate-500 font-medium"></p>
+        </div>
+
         <!-- TAB 1: Live Analytics & Telemetry -->
         <div id="tab-analytics" class="space-y-6">
             <!-- 4 Clean Light KPI Cards -->
@@ -973,6 +1023,66 @@ client = OpenAI(
             }
         }
 
+        // Framework Hub Selector Scripts
+        const frameworks = {
+            crewai: {
+                title: "CrewAI Multi-Agent Protection",
+                code: `import os\n\n# Point CrewAI to AgentShield Gateway\nos.environ["OPENAI_API_BASE"] = "http://127.0.0.1:8765/v1"\n\n# Run your crew as normal — all loops and costs are protected!\nfrom crewai import Agent, Crew, Task`,
+                desc: "CrewAI will automatically route all agent thoughts, tool evaluations, and task handoffs through AgentShield."
+            },
+            langchain: {
+                title: "LangChain & LangGraph Integration",
+                code: `from langchain_openai import ChatOpenAI\n\n# Simply set the base_url parameter\nllm = ChatOpenAI(\n    model="gpt-4o",\n    base_url="http://127.0.0.1:8765/v1",\n    api_key="your-api-key"\n)`,
+                desc: "LangChain agents, chains, and LangGraph state machines are automatically cached and guarded."
+            },
+            autogen: {
+                title: "Microsoft AutoGen Configuration",
+                code: `config_list = [{\n    "model": "gpt-4o",\n    "base_url": "http://127.0.0.1:8765/v1",\n    "api_key": "your-api-key"\n}]\n\n# Pass config_list to your ConversableAgent / AssistantAgent`,
+                desc: "AutoGen conversational agents will have runaway ping-pong loops automatically terminated."
+            },
+            python: {
+                title: "Standard Python OpenAI SDK",
+                code: `from openai import OpenAI\n\nclient = OpenAI(\n    base_url="http://127.0.0.1:8765/v1",\n    api_key="your-api-key"\n)\n\nresponse = client.chat.completions.create(\n    model="gpt-4o",\n    messages=[{"role": "user", "content": "Hello!"}]\n)`,
+                desc: "Direct drop-in replacement. No special libraries needed — works with the standard official OpenAI library."
+            },
+            nodejs: {
+                title: "Node.js & TypeScript Integration",
+                code: `import OpenAI from "openai";\n\nconst openai = new OpenAI({\n  baseURL: "http://127.0.0.1:8765/v1",\n  apiKey: process.env.OPENAI_API_KEY,\n});\n\nconst completion = await openai.chat.completions.create({\n  model: "gpt-4o",\n  messages: [{ role: "user", content: "Hello!" }],\n});`,
+                desc: "Compatible with any JavaScript/TypeScript full-stack project (Next.js, Express, Fastify, NestJS)."
+            },
+            cursor: {
+                title: "Cursor & VS Code AI Extension",
+                code: `In Cursor / VS Code (Continue.dev):\n1. Go to Settings -> Models -> OpenAI API Key\n2. Set Override Base URL to:\n   http://127.0.0.1:8765/v1\n3. Enjoy local prompt caching & zero data leakage while coding!`,
+                desc: "All editor code generation and autocomplete queries will be cached locally, saving development tokens."
+            }
+        };
+
+        function selectFramework(name) {
+            const fw = frameworks[name];
+            if (!fw) return;
+
+            document.getElementById('fw-title').innerText = fw.title;
+            document.getElementById('fw-code').innerText = fw.code;
+            document.getElementById('fw-desc').innerText = fw.desc;
+
+            const buttons = document.getElementById('framework-pills').children;
+            for (let b of buttons) {
+                b.className = "px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95";
+            }
+            const activeBtn = document.getElementById('fw-btn-' + name);
+            if (activeBtn) {
+                activeBtn.className = "px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white shadow-sm transition active:scale-95";
+            }
+        }
+
+        function copyFwCode() {
+            const code = document.getElementById('fw-code').innerText;
+            navigator.clipboard.writeText(code);
+            const btn = document.getElementById('fw-copy-btn');
+            btn.innerHTML = `<span class="text-emerald-400 font-bold">Copied ✓</span>`;
+            setTimeout(() => { btn.innerHTML = `<span>Copy Code</span>`; }, 2000);
+        }
+
         // Onboarding Guide Wizard Scripts
         let currentGuideStep = 0;
         const totalGuideSteps = 4;
@@ -1047,6 +1157,7 @@ client = OpenAI(
         }
 
         window.onload = () => {
+            selectFramework('crewai');
             initCharts();
             fetchStats();
             setInterval(fetchStats, 2000);
