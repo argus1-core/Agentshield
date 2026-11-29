@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentshield"
-version = "0.1.0"
+version = "2.0.0"
 description = "The Ultra-Fast, Local-First AI Agent Gateway, Cost Optimizer & Observability Firewall"
 readme = "README.md"
 requires-python = ">=3.9"
