@@ -451,20 +451,20 @@
             document.getElementById('tab-btn-' + tab).className = "py-3 text-indigo-600 border-b-2 border-indigo-600 transition flex items-center space-x-1.5";
         }
 
-        // Initialize Charts (Light Mode Palettes)
+        // Initialize Clean Zero-State Charts (No Dummy Data)
         function initCharts() {
             const ctx1 = document.getElementById('throughputChart').getContext('2d');
             throughputChart = new Chart(ctx1, {
                 type: 'line',
                 data: {
-                    labels: ['10s ago', '8s ago', '6s ago', '4s ago', '2s ago', 'Now'],
+                    labels: ['-10s', '-8s', '-6s', '-4s', '-2s', 'Now'],
                     datasets: [{
                         label: 'Response Latency (ms)',
-                        data: [15, 22, 18, 12, 16, 14],
+                        data: [0, 0, 0, 0, 0, 0],
                         borderColor: '#4f46e5',
-                        backgroundColor: 'rgba(79, 70, 229, 0.08)',
+                        backgroundColor: 'rgba(79, 70, 229, 0.05)',
                         fill: true,
-                        tension: 0.4,
+                        tension: 0.3,
                         borderWidth: 2
                     }]
                 },
@@ -473,8 +473,8 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#64748b', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#64748b', font: { size: 10 } } }
+                        x: { grid: { color: 'rgba(0,0,0,0.03)' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { min: 0, max: 100, grid: { color: 'rgba(0,0,0,0.03)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
                     }
                 }
             });
@@ -483,19 +483,19 @@
             modelChart = new Chart(ctx2, {
                 type: 'doughnut',
                 data: {
-                    labels: ['GPT-4o', 'GPT-4o-mini', 'Claude 3.5 Sonnet', 'Cached / Zero-Cost'],
+                    labels: ['Awaiting Traffic (Standby)'],
                     datasets: [{
-                        data: [50, 25, 10, 15],
-                        backgroundColor: ['#4f46e5', '#3b82f6', '#8b5cf6', '#10b981'],
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
+                        data: [1],
+                        backgroundColor: ['#f1f5f9'],
+                        borderWidth: 1,
+                        borderColor: '#e2e8f0'
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { position: 'bottom', labels: { color: '#475569', font: { size: 10 }, boxWidth: 10 } }
+                        legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 }, boxWidth: 10 } }
                     }
                 }
             });
@@ -544,8 +544,30 @@
                     pText.innerText = "CIRCUIT ARMED";
                 }
 
+                // Dynamic Charts Update
+                if (allRequests.length > 0) {
+                    const latencies = allRequests.slice(0, 6).map(r => r.latency_ms).reverse();
+                    while (latencies.length < 6) latencies.unshift(0);
+                    throughputChart.data.datasets[0].data = latencies;
+                    throughputChart.update();
+
+                    // Model distribution
+                    const counts = {};
+                    allRequests.forEach(r => { counts[r.model] = (counts[r.model] || 0) + 1; });
+                    modelChart.data.labels = Object.keys(counts);
+                    modelChart.data.datasets[0].data = Object.values(counts);
+                    modelChart.data.datasets[0].backgroundColor = ['#4f46e5', '#3b82f6', '#8b5cf6', '#10b981', '#f59e0b'];
+                    modelChart.update();
+                } else {
+                    throughputChart.data.datasets[0].data = [0, 0, 0, 0, 0, 0];
+                    throughputChart.update();
+                    modelChart.data.labels = ['Awaiting Traffic (Standby)'];
+                    modelChart.data.datasets[0].data = [1];
+                    modelChart.data.datasets[0].backgroundColor = ['#f1f5f9'];
+                    modelChart.update();
+                }
+
                 // Table
-                allRequests = tel.recent_requests || [];
                 renderTable(allRequests);
 
             } catch (err) {
@@ -556,7 +578,19 @@
         function renderTable(requests) {
             const tbody = document.getElementById('feed-tbody');
             if (requests.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400">No requests recorded yet. Fire a query through http://127.0.0.1:8765/v1</td></tr>`;
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-12 text-slate-400">
+                            <div class="space-y-2">
+                                <div class="w-10 h-10 mx-auto rounded-xl bg-slate-100 flex items-center justify-center text-lg text-slate-400">🛡️</div>
+                                <p class="text-slate-700 font-bold text-xs">Zero Requests Intercepted Yet</p>
+                                <p class="text-[11px] text-slate-400 max-w-sm mx-auto">
+                                    AgentShield is standing by in a clean state. Connect an agent to <code class="text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded font-mono">http://127.0.0.1:8765/v1</code> or run an event in the Security Playground.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
                 return;
             }
 
