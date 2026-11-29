@@ -59,6 +59,14 @@ class CircuitBreaker:
                     status TEXT
                 )
             """)
+            # v3 migration: agent attribution & provider routing columns
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(request_logs)")}
+            if "agent" not in cols:
+                conn.execute("ALTER TABLE request_logs ADD COLUMN agent TEXT DEFAULT ''")
+            if "provider" not in cols:
+                conn.execute("ALTER TABLE request_logs ADD COLUMN provider TEXT DEFAULT ''")
+            if "endpoint" not in cols:
+                conn.execute("ALTER TABLE request_logs ADD COLUMN endpoint TEXT DEFAULT ''")
 
     def check_pre_flight(self, prompt_hash: str) -> Tuple[bool, Optional[str]]:
         """
@@ -107,7 +115,10 @@ class CircuitBreaker:
         latency_ms: float,
         is_cached: bool,
         security_flags: List[str],
-        status: str = "200 OK"
+        status: str = "200 OK",
+        agent: str = "",
+        provider: str = "",
+        endpoint: str = ""
     ):
         if not is_cached:
             self.current_session_spend += cost_usd
@@ -118,12 +129,12 @@ class CircuitBreaker:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
                 INSERT INTO request_logs 
-                (timestamp, model, prompt_preview, response_preview, prompt_tokens, completion_tokens, cost_usd, latency_ms, is_cached, security_flags, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (timestamp, model, prompt_preview, response_preview, prompt_tokens, completion_tokens, cost_usd, latency_ms, is_cached, security_flags, status, agent, provider, endpoint)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 now, model, prompt_preview[:200], response_preview[:200],
                 prompt_tokens, completion_tokens, cost_usd, latency_ms,
-                1 if is_cached else 0, flags_str, status
+                1 if is_cached else 0, flags_str, status, agent or "", provider or "", endpoint or ""
             ))
 
     def trip(self, reason: str):
@@ -152,8 +163,9 @@ class CircuitBreaker:
             total_reqs, total_cost, total_tokens, avg_lat, cached_count, sec_threats = cursor.fetchone()
             
             cursor.execute("""
-                SELECT id, timestamp, model, prompt_preview, cost_usd, latency_ms, is_cached, security_flags, status
-                FROM request_logs ORDER BY id DESC LIMIT 15
+                SELECT id, timestamp, model, prompt_preview, cost_usd, latency_ms, is_cached, security_flags, status,
+                       agent, provider, endpoint, prompt_tokens, completion_tokens, response_preview
+                FROM request_logs ORDER BY id DESC LIMIT 25
             """)
             recent = []
             for r in cursor.fetchall():
@@ -166,8 +178,27 @@ class CircuitBreaker:
                     "latency_ms": round(r[5], 1),
                     "is_cached": bool(r[6]),
                     "security_flags": r[7].split(",") if r[7] else [],
-                    "status": r[8]
+                    "status": r[8],
+                    "agent": r[9] or "",
+                    "provider": r[10] or "",
+                    "endpoint": r[11] or "",
+                    "prompt_tokens": r[12] or 0,
+                    "completion_tokens": r[13] or 0,
+                    "response": r[14] or "",
                 })
+
+            cursor.execute("""
+                SELECT COALESCE(NULLIF(agent, ''), 'Unknown client'), COUNT(*), COALESCE(SUM(cost_usd), 0.0),
+                       COALESCE(SUM(CASE WHEN security_flags != '' THEN 1 ELSE 0 END), 0)
+                FROM request_logs GROUP BY 1 ORDER BY 2 DESC LIMIT 12
+            """)
+            agents = [{"agent": a, "requests": n, "cost_usd": round(c, 5), "flagged": f} for a, n, c, f in cursor.fetchall()]
+
+            cursor.execute("""
+                SELECT COALESCE(NULLIF(provider, ''), 'openai'), COUNT(*), COALESCE(SUM(cost_usd), 0.0)
+                FROM request_logs GROUP BY 1 ORDER BY 2 DESC
+            """)
+            providers = [{"provider": p, "requests": n, "cost_usd": round(c, 5)} for p, n, c in cursor.fetchall()]
 
             return {
                 "total_requests": total_reqs,
@@ -181,4 +212,6 @@ class CircuitBreaker:
                 "is_circuit_breaker_tripped": self.is_tripped,
                 "trip_reason": self.trip_reason,
                 "recent_requests": recent,
+                "agents": agents,
+                "providers": providers,
             }

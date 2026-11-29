@@ -1,0 +1,156 @@
+"""
+Message helpers shared by the OpenAI and Anthropic endpoints (v3).
+
+Handles plain-string content, OpenAI content parts ({"type": "text", "text": ...})
+and Anthropic content blocks (text / tool_result with nested content).
+"""
+import json
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+
+def content_text(content: Any) -> str:
+    """Flatten any message content shape into plain text."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return " ".join(t for t in (content_text(p) for p in content) if t)
+    if isinstance(content, dict):
+        if isinstance(content.get("text"), str):
+            return content["text"]
+        if "content" in content:  # anthropic tool_result
+            return content_text(content["content"])
+        return ""
+    return str(content)
+
+
+def messages_text(messages: List[Dict[str, Any]], system: Any = None) -> str:
+    parts = [content_text(system)] if system else []
+    parts += [content_text(m.get("content")) for m in messages if isinstance(m, dict)]
+    return " ".join(p for p in parts if p)
+
+
+def new_turn_text(messages: List[Dict[str, Any]], system: Any = None) -> str:
+    """Text added since the last assistant message.
+
+    Earlier turns were already inspected when they were new, so scanning only
+    the fresh turn avoids permanently blocking a conversation that once quoted
+    a suspicious phrase (and keeps scanning cheap for long agent histories).
+    """
+    last_assistant = -1
+    for i, m in enumerate(messages):
+        if isinstance(m, dict) and m.get("role") == "assistant":
+            last_assistant = i
+    fresh = messages[last_assistant + 1:]
+    text = messages_text(fresh)
+    if last_assistant == -1 and system:
+        text = (content_text(system) + " " + text).strip()
+    return text
+
+
+def _redact_value(value: Any, redact: Callable[[str], Tuple[str, int]]) -> Tuple[Any, int]:
+    if isinstance(value, str):
+        return redact(value)
+    if isinstance(value, list):
+        total, out = 0, []
+        for item in value:
+            new, n = _redact_value(item, redact)
+            out.append(new)
+            total += n
+        return out, total
+    if isinstance(value, dict):
+        total, out = 0, dict(value)
+        if isinstance(out.get("text"), str):
+            out["text"], n = redact(out["text"])
+            total += n
+        if "content" in out and out.get("type") == "tool_result":
+            out["content"], n = _redact_value(out["content"], redact)
+            total += n
+        return out, total
+    return value, 0
+
+
+redact_value = _redact_value
+
+
+def redact_messages(messages: List[Dict[str, Any]], redact: Callable[[str], Tuple[str, int]]) -> int:
+    """Redact sensitive data in-place across all content shapes. Returns redaction count."""
+    total = 0
+    for m in messages:
+        if isinstance(m, dict) and "content" in m:
+            m["content"], n = _redact_value(m["content"], redact)
+            total += n
+    return total
+
+
+class SSEUsageTracker:
+    """Incrementally parses an SSE stream to recover token usage and output text.
+
+    flavor="openai"    -> chat.completion.chunk events (usage on the final chunk if sent)
+    flavor="anthropic" -> message_start / content_block_delta / message_delta events
+    """
+
+    def __init__(self, flavor: str = "openai"):
+        self.flavor = flavor
+        self._buf = ""
+        self.prompt_tokens: Optional[int] = None
+        self.completion_tokens: Optional[int] = None
+        self.text_parts: List[str] = []
+
+    @property
+    def text(self) -> str:
+        return "".join(self.text_parts)
+
+    def feed(self, chunk: bytes) -> None:
+        self._buf += chunk.decode("utf-8", errors="ignore")
+        while "\n" in self._buf:
+            line, self._buf = self._buf.split("\n", 1)
+            self._line(line.strip())
+
+    def _line(self, line: str) -> None:
+        if not line.startswith("data:"):
+            return
+        payload = line[5:].strip()
+        if not payload or payload == "[DONE]":
+            return
+        try:
+            ev = json.loads(payload)
+        except ValueError:
+            return
+        if self.flavor == "anthropic":
+            self._anthropic(ev)
+        else:
+            self._openai(ev)
+
+    def _openai(self, ev: Dict[str, Any]) -> None:
+        for ch in ev.get("choices") or []:
+            delta = ch.get("delta") or {}
+            if isinstance(delta.get("content"), str):
+                self.text_parts.append(delta["content"])
+        usage = ev.get("usage")
+        if isinstance(usage, dict):
+            self.prompt_tokens = usage.get("prompt_tokens", self.prompt_tokens)
+            self.completion_tokens = usage.get("completion_tokens", self.completion_tokens)
+
+    def _anthropic(self, ev: Dict[str, Any]) -> None:
+        t = ev.get("type")
+        if t == "message_start":
+            usage = (ev.get("message") or {}).get("usage") or {}
+            self.prompt_tokens = (usage.get("input_tokens") or 0) + (usage.get("cache_read_input_tokens") or 0) + (usage.get("cache_creation_input_tokens") or 0)
+            if usage.get("output_tokens") is not None:
+                self.completion_tokens = usage["output_tokens"]
+        elif t == "content_block_delta":
+            delta = ev.get("delta") or {}
+            if isinstance(delta.get("text"), str):
+                self.text_parts.append(delta["text"])
+        elif t == "message_delta":
+            usage = ev.get("usage") or {}
+            if usage.get("output_tokens") is not None:
+                self.completion_tokens = usage["output_tokens"]
+
+    def usage(self, prompt_text: str) -> Tuple[int, int]:
+        """(prompt_tokens, completion_tokens), estimated at ~4 chars/token when not reported."""
+        p = self.prompt_tokens if self.prompt_tokens is not None else max(len(prompt_text) // 4, 1)
+        c = self.completion_tokens if self.completion_tokens is not None else max(len(self.text) // 4, 0)
+        return int(p), int(c)

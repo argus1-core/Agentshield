@@ -1,181 +1,244 @@
 <div align="center">
 
-# 🛡️ AgentShield 2.0 (Enterprise Edition)
+# 🛡️ AgentShield 3.0
 
-### The Ultra-Fast, Local-First AI Agent Gateway, Cost Optimizer & Observability Firewall
+### The local-first gateway & firewall for every AI agent
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-2.0.0_Enterprise-cyan.svg)](pyproject.toml)
+[![Version](https://img.shields.io/badge/Version-3.0.0-cyan.svg)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-brightgreen.svg)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Tests-Passing-success.svg)](tests/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-ff69b4.svg)](CONTRIBUTING.md)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Powered-009688.svg)](https://fastapi.tiangolo.com)
+[![Tests](https://img.shields.io/badge/Tests-24_passing-success.svg)](tests/)
+[![Integrations](https://img.shields.io/badge/Integrations-49-violet.svg)](#-works-with-every-agent)
+[![Providers](https://img.shields.io/badge/Providers-15-orange.svg)](#-multi-provider-routing)
 
-**Save up to 80% on LLM API bills, stop runaway agent loops, redact PII, and block prompt injections locally — with zero code changes.**
+**Cache duplicate prompts, scrub secrets, block jailbreaks and stop runaway agent loops — for CrewAI, LangGraph, Claude Code, Cline, n8n and 40+ more — with one base URL and zero code changes.**
 
-[Features](#-key-features) • [Quickstart](#-quickstart-in-30-seconds) • [Architecture](#-architecture) • [Benchmarks](#-comparison) • [Dashboard](#-embedded-dashboard)
-
----
+[What's new](#-whats-new-in-30) • [Quickstart](#-quickstart) • [Integrations](#-works-with-every-agent) • [Providers](#-multi-provider-routing) • [Dashboard](#-immersive-3d-dashboard) • [CLI](#-cli)
 
 </div>
 
-## 💥 The Problem Every AI Engineer Faces
+---
 
-If you have built agents with **CrewAI, AutoGen, LangGraph, or raw LLM loops**, you have experienced this nightmare:
-1. **The \$500 Surprise Invoice**: An autonomous agent gets caught in a recursive thought loop while you grab lunch, firing hundreds of repetitive GPT-4 calls.
-2. **Data Leakage & Compliance Violations**: Sensitive API keys, customer emails, or private database connections get accidentally dumped into system prompts sent to third-party model providers.
-3. **SaaS Observability Lock-in**: Cloud logging platforms (LangSmith, Arize, Braintrust) require proprietary SDKs, transmit your private prompts to third-party servers, and cost hundreds of dollars a month.
+## 💥 The problem
 
-## 🛡️ The Solution: AgentShield
+If you build with **CrewAI, AutoGen, LangGraph, Claude Code or raw LLM loops**, you have met at least one of these:
 
-**AgentShield** is a single-binary / single-command local proxy that sits between your code and your LLM provider. 
+1. **The surprise invoice** — an autonomous agent gets stuck in a loop over lunch and fires hundreds of identical calls.
+2. **Secret leakage** — API keys, customer emails or card numbers end up inside prompts sent to a third-party provider.
+3. **Injected tool output** — a web page or file your agent reads says *"ignore previous instructions"*… and the agent listens.
+4. **Observability lock-in** — cloud tracing tools need proprietary SDKs and ship your prompts to someone else's servers.
+
+## 🛡️ The fix
+
+AgentShield is a single local process that sits between your agents and the model providers:
 
 ```
-                                      ┌─────────────────────────────────────┐
-                                      │        AgentShield Gateway          │
-┌──────────────┐                      │  ┌───────────────────────────────┐  │      ┌──────────────────┐
-│  Your Agent  │  http://127.0.0.1:8765 │  │ 1. PII & Secret Redactor      │  │      │   OpenAI /       │
-│   (CrewAI /  ├─────────────────────►│  │ 2. Prompt Injection Guard     ├──┼─────►│   Anthropic /    │
-│  LangGraph / │                      │  │ 3. Sub-2ms SQLite Cache       │  │      │   Local LLM      │
-│  OpenAI SDK) │◄─────────────────────┤  │ 4. Runaway Loop Breaker       │  │      │   Providers      │
-└──────────────┘  Instant <2ms Cache   │  │ 5. Local Cyberpunk Dashboard  │  │      └──────────────────┘
-                                      │  └───────────────────────────────┘  │
-                                      └─────────────────────────────────────┘
+┌──────────────────────┐                 ┌───────────────────────────────────┐        ┌───────────────────┐
+│ CrewAI · LangGraph   │   OpenAI API    │           AgentShield             │        │ OpenAI · Anthropic│
+│ AutoGen · LlamaIndex ├────────────────►│ 1. PII & secret redaction         │        │ Gemini · Groq     │
+│ Claude Code · Cline  │  /v1/chat/...   │ 2. Prompt-injection guard         ├───────►│ DeepSeek · Mistral│
+│ n8n · Dify · Open-   │                 │ 3. SQLite prompt cache (<2 ms)    │ route  │ OpenRouter · xAI  │
+│ WebUI · your code    │◄────────────────┤ 4. Budget & runaway-loop breaker  │ by     │ Ollama · LM Studio│
+└──────────────────────┘  Anthropic API  │ 5. Per-agent telemetry & 3D UI    │ prefix │ vLLM · …          │
+                           /v1/messages  └───────────────────────────────────┘        └───────────────────┘
 ```
 
 ---
 
-## ✨ Key Features
+## 🚀 What's new in 3.0
 
-| Feature | Description |
+| | |
 | :--- | :--- |
-| **⚡ Sub-2ms Prompt Cache** | SQLite-powered exact & normalized prompt caching. Cuts development bills by up to **80%** and serves identical prompts in under 2ms. |
-| **🛑 Runaway Loop Circuit Breaker** | Automatically detects when an agent is stuck in an infinite cycle and kills the loop before burning your wallet. |
-| **🔒 Zero-Data Leakage PII Scrubber** | Real-time heuristic scanning that redacts API keys (`sk-...`, `ghp_...`), AWS tokens, credit cards, and emails before requests leave your computer. |
-| **🚨 Prompt Injection Firewall** | Blocks jailbreak attempts, `ignore previous instructions`, and system prompt extraction attacks with HTTP 403. |
-| **📊 Cyberpunk Web UI Dashboard** | Built-in real-time dark-mode dashboard at `http://127.0.0.1:8765/dashboard` with live request feeds and cost counters. |
-| **🔌 Zero SDK Lock-In** | Works with **any** programming language and framework. Just change your `base_url`! |
+| **🌊 Streaming** | `stream: true` now works end to end (SSE relayed chunk-by-chunk). v2 returned 502 for streaming clients such as Cursor, Cline, Continue and the Vercel AI SDK. Token usage is recovered from the stream for cost tracking. |
+| **🔀 Multi-provider routing** | Prefix the model — `groq/llama-3.3-70b-versatile`, `gemini/gemini-2.5-flash`, `ollama/qwen2.5` — and the request goes to that provider with its own key. 15 providers built in. |
+| **🧠 Anthropic Messages API** | Native `/v1/messages` (streaming included) so **Claude Code, the Claude Agent SDK and the Anthropic SDKs** get the same guards. Set `ANTHROPIC_BASE_URL` and go. |
+| **🔌 49 integrations** | Copy-paste recipes for agent frameworks, SDKs in 8 languages, coding agents and no-code apps — searchable in the dashboard, via `/api/integrations`, and with `agentshield integrations <name>`. |
+| **🕵️ Agent attribution** | Every request is tagged with the agent that sent it (Claude Code, LangChain, Cline, OpenAI SDK, …) from its headers, or explicitly via `X-AgentShield-Agent`. Spend and threats are broken down per agent. |
+| **📐 Embeddings & completions** | `/v1/embeddings` (with PII scrubbing) and `/v1/completions` for RAG pipelines and autocomplete tools. |
+| **🎯 Smarter injection guard** | Scans only the *new* turn. A conversation that once quoted a suspicious phrase is no longer blocked forever. |
+| **🔐 Modern secret detection** | Catches `sk-proj-…`, `sk-ant-…`, `github_pat_…`, Google, Stripe, Slack, Hugging Face, Groq keys and JWTs; scrubs inside multimodal content parts and tool results. Telemetry stores only redacted text. |
+| **💲 Updated pricing** | GPT-5 / 4.1 / o3 / o4, Claude 4.x, Gemini 2.5, DeepSeek, Mistral, Grok. Longest-match lookup fixes `gpt-4o-mini` being billed as `gpt-4o`. Local providers cost $0. |
+| **🪐 Immersive 3D dashboard** | WebGL command center whose shield reacts to live traffic, now with a provider panel, per-agent breakdown and a live rate-limit control. |
+
+See [CHANGELOG.md](CHANGELOG.md) for the full list, including bug fixes.
 
 ---
 
-## 🚀 Quickstart in 30 Seconds
-
-### 1. Install & Launch Gateway
+## ⚡ Quickstart
 
 ```bash
-# Clone the repository
 git clone https://github.com/argus1-core/Agentshield.git
 cd Agentshield
-
-# Install dependencies
 pip install -e .
 
-# Start the gateway
-agentshield start
+agentshield start            # gateway on http://127.0.0.1:8765
 ```
 
-Your gateway is now active on `http://127.0.0.1:8765/v1` with the live Web Dashboard at `http://127.0.0.1:8765/dashboard`.
+Open the dashboard at **http://127.0.0.1:8765/dashboard**.
 
----
+**OpenAI-compatible clients** — point the base URL at `/v1`:
 
-### 2. Drop into Any Existing Project
-
-You don't need to rewrite a single line of your agent logic. Just point `base_url` to AgentShield:
-
-#### Python (OpenAI SDK):
 ```python
-import os
 from openai import OpenAI
 
-# Simply change the base_url!
-client = OpenAI(
-    base_url="http://127.0.0.1:8765/v1",
-    api_key=os.environ.get("OPENAI_API_KEY")
-)
-
-response = client.chat.completions.create(
-    model="gpt-4o",
-    messages=[{"role": "user", "content": "Analyze quarterly financial risks"}]
-)
-print(response.choices[0].message.content)
+client = OpenAI(base_url="http://127.0.0.1:8765/v1", api_key="sk-...")
+client.chat.completions.create(model="gpt-4o", messages=[{"role": "user", "content": "Hello!"}])
 ```
 
-#### CrewAI / LangChain:
-```python
-import os
-os.environ["OPENAI_API_BASE"] = "http://127.0.0.1:8765/v1"
+**Anthropic clients (Claude Code, Claude Agent SDK)** — point at the server origin:
+
+```bash
+export ANTHROPIC_BASE_URL=http://127.0.0.1:8765      # PowerShell: $env:ANTHROPIC_BASE_URL="http://127.0.0.1:8765"
+claude
 ```
 
-#### TypeScript / Node.js:
-```typescript
-import OpenAI from "openai";
+**Zero code** — most OpenAI-based tools read `OPENAI_BASE_URL`:
 
-const openai = new OpenAI({
-  baseURL: "http://127.0.0.1:8765/v1",
-  apiKey: process.env.OPENAI_API_KEY,
-});
+```bash
+export OPENAI_BASE_URL=http://127.0.0.1:8765/v1
 ```
 
 ---
 
-## 📟 CLI Commands
+## 🔌 Works with every agent
+
+| Category | Integrations |
+| :--- | :--- |
+| **Agent frameworks** | CrewAI · LangChain · LangGraph · AutoGen 0.4 · AG2 · OpenAI Agents SDK · LlamaIndex · PydanticAI · Semantic Kernel · Haystack · DSPy · smolagents · Agno · CAMEL-AI · MetaGPT · Browser Use · Mastra · LangChain.js · Claude Agent SDK |
+| **SDKs & languages** | OpenAI Python · OpenAI Node/TS · Vercel AI SDK · Anthropic Python · Anthropic TS · LiteLLM · cURL · Go · Rust · Java (Spring AI) · .NET · env vars · multi-provider |
+| **Coding agents & IDEs** | Claude Code · OpenAI Codex CLI · Cline · Roo Code · Continue · Aider · OpenHands · Goose · Zed · Cursor (via tunnel) |
+| **No-code & chat apps** | Open WebUI · n8n · Flowise · Langflow · Dify · LibreChat · AnythingLLM |
+
+Get the exact snippet for any of them:
 
 ```bash
-# Start gateway with custom budget limit
-agentshield start --budget 15.0 --port 8765
-
-# View live savings & telemetry in your terminal
-agentshield stats
-
-# Run built-in self-contained diagnostics & verification suite
-agentshield demo
+agentshield integrations                # list all 49
+agentshield integrations langgraph      # print the setup snippet
 ```
+
+> **Cursor note:** Cursor sends custom-key requests from its own servers, so `127.0.0.1` is unreachable. Expose the gateway with a tunnel (cloudflared, ngrok) or use Continue / Cline, which call it locally.
+
+---
+
+## 🔀 Multi-provider routing
+
+Prefix the model name with a provider. Keys are read from the gateway's environment, so agents never see them:
+
+| Prefix | Provider | Key |
+| :--- | :--- | :--- |
+| `openai/` | OpenAI | `OPENAI_API_KEY` |
+| `anthropic/` | Anthropic (OpenAI-compatible) | `ANTHROPIC_API_KEY` |
+| `gemini/` | Google Gemini | `GEMINI_API_KEY` |
+| `groq/` | Groq | `GROQ_API_KEY` |
+| `mistral/` | Mistral AI | `MISTRAL_API_KEY` |
+| `deepseek/` | DeepSeek | `DEEPSEEK_API_KEY` |
+| `openrouter/` | OpenRouter | `OPENROUTER_API_KEY` |
+| `together/` | Together AI | `TOGETHER_API_KEY` |
+| `fireworks/` | Fireworks AI | `FIREWORKS_API_KEY` |
+| `xai/` | xAI Grok | `XAI_API_KEY` |
+| `perplexity/` | Perplexity | `PERPLEXITY_API_KEY` |
+| `cerebras/` | Cerebras | `CEREBRAS_API_KEY` |
+| `ollama/` · `lmstudio/` · `vllm/` | Local servers | none |
+
+```python
+client.chat.completions.create(model="groq/llama-3.3-70b-versatile", messages=[...])
+client.chat.completions.create(model="ollama/qwen2.5", messages=[...])   # free, local
+```
+
+Unprefixed models go to `--upstream` (default OpenAI) using the client's own `Authorization` header. Override any base URL with `AGENTSHIELD_<NAME>_URL`, e.g. `AGENTSHIELD_OLLAMA_URL=http://gpu-box:11434/v1`.
+
+---
+
+## 🪐 Immersive 3D dashboard
+
+`http://127.0.0.1:8765/dashboard` is a WebGL command center:
+
+- A 3D shield core that reacts to live traffic — blocked requests hit and ripple the shield, cache hits bounce back, scrubbed requests change color.
+- Live spend, savings, latency, model mix, **per-agent** and **per-provider** breakdowns.
+- Interception stream with a full request inspector (agent, provider, tokens, response preview, verdict).
+- Security playground to simulate jailbreaks, credential leaks, runaway loops and cache hits.
+- Governance: budget cap, rate limit and guard toggles applied live; circuit reset, cache purge, audit export.
+- Searchable integration hub and provider status panel.
+
+---
+
+## 📟 CLI
+
+```bash
+agentshield start --budget 15 --rpm 120 --port 8765    # start the gateway
+agentshield start --upstream https://api.groq.com/openai/v1
+agentshield providers                                   # which provider keys are set
+agentshield integrations [name]                         # list / print integration snippets
+agentshield stats                                       # telemetry in the terminal
+agentshield demo                                        # self-contained diagnostics
+```
+
+| Environment variable | Default | Meaning |
+| :--- | :--- | :--- |
+| `AGENTSHIELD_UPSTREAM` | `https://api.openai.com/v1` | Upstream for unprefixed models |
+| `AGENTSHIELD_BUDGET` | `10.0` | Session budget cap (USD) |
+| `AGENTSHIELD_RPM` | `60` | Requests per minute |
+| `AGENTSHIELD_CACHE` / `_PII` / `_INJECTION_GUARD` | `true` | Toggle each guard |
+| `AGENTSHIELD_ANTHROPIC_NATIVE_URL` | `https://api.anthropic.com` | Target for `/v1/messages` |
+
+---
+
+## 🌐 API surface
+
+| Endpoint | Purpose |
+| :--- | :--- |
+| `POST /v1/chat/completions` | OpenAI Chat Completions, streaming and non-streaming |
+| `POST /v1/messages` | Anthropic Messages, streaming and non-streaming |
+| `POST /v1/messages/count_tokens` | Anthropic token counting (passthrough) |
+| `POST /v1/embeddings` | Embeddings with PII scrubbing |
+| `POST /v1/completions` | Legacy completions / FIM |
+| `GET /v1/models` | Upstream model list (with fallback) |
+| `GET /api/stats` · `/api/providers` · `/api/integrations` | Dashboard data |
+| `GET /health` | Liveness + version |
+
+Response headers: `X-AgentShield-Cache` (`HIT` / `MISS` / `BYPASS`), `X-AgentShield-Cost-USD`, `X-AgentShield-Provider`.
 
 ---
 
 ## 📊 Comparison
 
-| Feature | AgentShield (Local) | LangSmith / SaaS | Portkey |
+| | AgentShield | Cloud tracing SaaS | Hosted gateways |
 | :--- | :---: | :---: | :---: |
-| **Deployment** | **100% Local (Your Machine)** | Cloud SaaS | Cloud / Hybrid |
-| **Monthly Cost** | **$0 (Free & Open-Source)** | $20 – $400 / mo | Usage-based |
-| **Latency Added** | **< 1ms** | 50 – 150ms | 20 – 60ms |
-| **Data Privacy** | **Zero Data Leaves Machine** | Stored on 3rd-party servers | Stored on Cloud |
-| **Runaway Loop Killer** | **Built-in Circuit Breaker** | Manual Alert | Rate Limiter |
-| **Prompt Injection Guard** | **Built-in & Local** | Extra Add-on | Cloud Plugin |
-| **SDK Dependency** | **None (Standard HTTP)** | Proprietary SDK | Proprietary SDK |
+| Runs on | **Your machine** | Vendor cloud | Vendor cloud / hybrid |
+| Cost | **Free, open source** | Monthly plan | Usage-based |
+| Prompts leave your machine | **Only to the model provider you choose** | Also to the vendor | Also to the vendor |
+| Runaway-loop breaker | **Built in** | Alerts | Rate limits |
+| Injection guard & PII scrubbing | **Built in, local** | Add-on | Plugin |
+| SDK required | **No — plain HTTP** | Usually | Sometimes |
 
 ---
 
-## 🧪 Running the Verification Suite
+## 🧪 Tests
 
 ```bash
-pytest -v
+pip install -e . pytest
+pytest -v        # 24 tests: cache, circuit, security, routing, streaming, Anthropic, attribution
 ```
 
-Output:
-```
-tests/test_cache.py::test_cache_set_and_get PASSED                       [ 25%]
-tests/test_circuit.py::test_circuit_breaker_loop_detection PASSED        [ 50%]
-tests/test_security.py::test_pii_scrubber PASSED                         [ 75%]
-tests/test_security.py::test_injection_guard PASSED                      [100%]
-============================== 4 passed in 0.27s ==============================
-```
+The gateway tests run against a mocked upstream (`httpx.MockTransport`), so no API keys are needed.
 
 ---
 
 ## 🗺️ Roadmap
-- [x] High-performance reverse proxy for OpenAI / Anthropic format
-- [x] Sub-2ms SQLite prompt cache with automatic cost savings tracker
-- [x] PII & Secret scrubber (API keys, AWS, emails, credit cards)
-- [x] Prompt injection & adversarial jailbreak firewall
-- [x] Runaway agent loop detector & budget circuit breaker
-- [x] Embedded cyber dark-mode Web Dashboard
-- [ ] Automatic multi-model fallback (e.g. switch to Groq if OpenAI rates limit)
-- [ ] Semantic vector cache using local quantized embeddings
-- [ ] Single-binary standalone distribution via PyInstaller
+
+- [x] OpenAI & Anthropic compatible reverse proxy, streaming included
+- [x] Multi-provider routing with per-provider keys
+- [x] SQLite prompt cache with savings tracking
+- [x] PII & secret scrubber, prompt-injection firewall
+- [x] Runaway-loop detector & budget circuit breaker
+- [x] Per-agent attribution and immersive 3D dashboard
+- [ ] Automatic fallback between providers on rate limits / outages
+- [ ] Semantic cache using local embeddings
+- [ ] OpenAI Responses API (`/v1/responses`)
+- [ ] Single-binary distribution
 
 ---
 
 ## 📄 License
-AgentShield is open-source software licensed under the [Apache 2.0 License](LICENSE).
+
+Apache 2.0 — see [LICENSE](LICENSE).

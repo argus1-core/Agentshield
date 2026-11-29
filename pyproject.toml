@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentshield"
-version = "2.0.0"
-description = "The Ultra-Fast, Local-First AI Agent Gateway, Cost Optimizer & Observability Firewall"
+version = "3.0.0"
+description = "Local-first AI agent gateway & firewall: multi-provider routing, streaming, prompt cache, PII scrubbing, injection guard and runaway-loop breaker"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [
     { name = "AgentShield Core Team", email = "hello@agentshield.dev" }
@@ -15,14 +15,14 @@ authors = [
 keywords = [
     "ai", "agents", "llm", "proxy", "observability", 
     "cost-optimizer", "security", "firewall", "prompt-cache", 
-    "langchain", "crewai", "autogen"
+    "langchain", "crewai", "autogen", "anthropic", "claude-code",
+    "openai", "ollama", "groq", "llm-gateway", "ai-gateway"
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -35,6 +35,7 @@ dependencies = [
     "httpx>=0.24.0",
     "pydantic>=2.0.0",
     "rich>=13.0.0",
+    "psutil>=5.9.0",
 ]
 
 [project.optional-dependencies]

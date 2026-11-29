@@ -37,6 +37,7 @@ class ShieldConfig(BaseModel):
             port=int(os.getenv("AGENTSHIELD_PORT", "8765")),
             upstream_url=os.getenv("AGENTSHIELD_UPSTREAM", "https://api.openai.com/v1"),
             max_budget_usd=float(os.getenv("AGENTSHIELD_BUDGET", "10.0")),
+            max_requests_per_minute=int(os.getenv("AGENTSHIELD_RPM", "60")),
             enable_cache=os.getenv("AGENTSHIELD_CACHE", "true").lower() in ("true", "1", "yes"),
             enable_pii_redaction=os.getenv("AGENTSHIELD_PII", "true").lower() in ("true", "1", "yes"),
             enable_injection_guard=os.getenv("AGENTSHIELD_INJECTION_GUARD", "true").lower() in ("true", "1", "yes"),
