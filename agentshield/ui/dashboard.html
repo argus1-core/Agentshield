@@ -67,6 +67,10 @@
                 <button onclick="exportAudit()" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold transition flex items-center space-x-1.5">
                     <span>Export Audit</span>
                 </button>
+                <button onclick="openGuide(0)" class="text-xs px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition flex items-center space-x-1.5 shadow-md shadow-indigo-600/20 active:scale-95">
+                    <span class="text-sm">🤖</span>
+                    <span>AI Bot Guide</span>
+                </button>
             </div>
         </div>
 
@@ -403,13 +407,17 @@
 
     </main>
 
-    <!-- Floating Shield AI Guide Button (Bottom Right) -->
-    <div class="fixed bottom-6 right-6 z-40 flex items-center space-x-2">
-        <button onclick="openGuide(0)" class="flex items-center space-x-2.5 px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xl shadow-indigo-600/30 transition-all duration-200 active:scale-95 group">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-            <span class="text-base">🤖</span>
-            <span>Shield AI Guide & Tour</span>
-        </button>
+    <!-- Floating Shield AI Bot Mascot (Bottom Right Corner) -->
+    <div class="fixed bottom-6 right-6 z-50 flex items-center space-x-3 cursor-pointer group" onclick="openGuide(0)">
+        <!-- Speech Bubble -->
+        <div class="bg-white border border-slate-200 px-3.5 py-2 rounded-2xl shadow-xl text-xs font-bold text-slate-800 flex items-center space-x-2 animate-bounce">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span>Hi! Click me for an AI tour 👋</span>
+        </div>
+        <!-- Animated Bot Avatar Button -->
+        <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-600 via-blue-600 to-cyan-500 flex items-center justify-center text-2xl shadow-2xl shadow-indigo-600/40 hover:scale-110 active:scale-95 transition-all duration-300 border-2 border-white ring-4 ring-indigo-100">
+            🤖
+        </div>
     </div>
 
     <!-- Interactive Onboarding Modal & AI Setup Assistant -->
