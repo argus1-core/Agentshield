@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentShield | AI Agent Gateway & Firewall</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #090d16;
+            color: #f1f5f9;
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .glass {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.25);
+        }
+        .glow-emerald {
+            box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.25);
+        }
+        .pulse-dot {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .3; }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500 selection:text-black">
+
+    <!-- Top Navigation -->
+    <header class="border-b border-gray-800/80 glass sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-extrabold text-black text-xl shadow-lg shadow-cyan-500/20">
+                    🛡️
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-white via-slate-200 to-cyan-400 bg-clip-text text-transparent">AgentShield</span>
+                        <span class="text-xs uppercase px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800/60 font-semibold mono">v0.1.0</span>
+                    </div>
+                    <p class="text-xs text-gray-400">Local-First AI Agent Gateway & Observability</p>
+                </div>
+            </div>
+
+            <!-- Server State & Actions -->
+            <div class="flex items-center space-x-4">
+                <div id="circuit-pill" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg border border-emerald-900/60 bg-emerald-950/40 text-emerald-400 text-xs font-semibold mono">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                    <span id="circuit-text">CIRCUIT ARMED</span>
+                </div>
+                <button onclick="resetCircuit()" class="text-xs px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition">
+                    Reset Circuit
+                </button>
+                <button onclick="clearCache()" class="text-xs px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition">
+                    Purge Cache
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+        
+        <!-- Connection Banner -->
+        <div class="glass rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-4 border border-cyan-500/20 glow-cyan">
+            <div class="space-y-1">
+                <h3 class="text-sm uppercase tracking-wider text-cyan-400 font-bold mono">Drop-in Gateway Base URL</h3>
+                <p class="text-sm text-gray-300">Point your OpenAI client, CrewAI, AutoGen, or LangGraph directly to this local endpoint:</p>
+            </div>
+            <div class="flex items-center space-x-3 bg-black/60 border border-gray-700 px-4 py-2 rounded-xl mono text-sm">
+                <span id="gateway-url" class="text-emerald-400 select-all">http://127.0.0.1:8765/v1</span>
+                <button onclick="navigator.clipboard.writeText('http://127.0.0.1:8765/v1'); alert('Copied base URL!')" class="text-xs bg-cyan-600 hover:bg-cyan-500 text-black font-bold px-2.5 py-1 rounded-md transition">
+                    Copy
+                </button>
+            </div>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Spend KPI -->
+            <div class="glass rounded-2xl p-5 border border-gray-800">
+                <div class="flex items-center justify-between text-gray-400 text-xs font-semibold uppercase">
+                    <span>Total Session Spend</span>
+                    <span class="text-cyan-400">USD</span>
+                </div>
+                <div class="mt-3 flex items-baseline space-x-2">
+                    <span id="metric-spend" class="text-3xl font-extrabold mono text-white">$0.0000</span>
+                    <span id="metric-budget" class="text-xs text-gray-500 mono">/ $10.00 max</span>
+                </div>
+                <div class="mt-3 w-full bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                    <div id="budget-bar" class="bg-cyan-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Savings KPI -->
+            <div class="glass rounded-2xl p-5 border border-gray-800 glow-emerald">
+                <div class="flex items-center justify-between text-gray-400 text-xs font-semibold uppercase">
+                    <span>Money Saved (Cache)</span>
+                    <span class="text-emerald-400">USD</span>
+                </div>
+                <div class="mt-3 flex items-baseline space-x-2">
+                    <span id="metric-saved" class="text-3xl font-extrabold mono text-emerald-400">$0.0000</span>
+                </div>
+                <p class="text-xs text-gray-400 mt-3 flex items-center space-x-1">
+                    <span id="metric-cache-hits" class="font-bold text-white mono">0</span>
+                    <span>duplicate calls intercepted</span>
+                </p>
+            </div>
+
+            <!-- Requests KPI -->
+            <div class="glass rounded-2xl p-5 border border-gray-800">
+                <div class="flex items-center justify-between text-gray-400 text-xs font-semibold uppercase">
+                    <span>Requests / Latency</span>
+                    <span class="text-blue-400">Live</span>
+                </div>
+                <div class="mt-3 flex items-baseline space-x-2">
+                    <span id="metric-reqs" class="text-3xl font-extrabold mono text-white">0</span>
+                    <span id="metric-latency" class="text-xs text-blue-400 mono">0ms avg</span>
+                </div>
+                <p class="text-xs text-gray-400 mt-3 flex items-center space-x-1">
+                    <span id="metric-tokens" class="font-bold text-white mono">0</span>
+                    <span>total tokens streamed</span>
+                </p>
+            </div>
+
+            <!-- Security KPI -->
+            <div class="glass rounded-2xl p-5 border border-gray-800">
+                <div class="flex items-center justify-between text-gray-400 text-xs font-semibold uppercase">
+                    <span>Firewall Interceptions</span>
+                    <span class="text-rose-400">Threats</span>
+                </div>
+                <div class="mt-3 flex items-baseline space-x-2">
+                    <span id="metric-threats" class="text-3xl font-extrabold mono text-rose-400">0</span>
+                </div>
+                <p class="text-xs text-gray-400 mt-3">
+                    PII leaks & prompt injections blocked
+                </p>
+            </div>
+        </div>
+
+        <!-- Live Stream Audit Table -->
+        <div class="glass rounded-2xl p-6 border border-gray-800 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                        <span>Real-time Interception Feed</span>
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 pulse-dot"></span>
+                    </h3>
+                    <p class="text-xs text-gray-400">Sliding window inspection of all agent LLM queries</p>
+                </div>
+                <span class="text-xs text-gray-500 mono">Auto-refreshes every 2s</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="border-b border-gray-800 text-gray-400 uppercase mono text-[10px]">
+                        <tr>
+                            <th class="py-3 px-3">Status</th>
+                            <th class="py-3 px-3">Model</th>
+                            <th class="py-3 px-3">Prompt Sample</th>
+                            <th class="py-3 px-3">Tokens / Cost</th>
+                            <th class="py-3 px-3">Latency</th>
+                            <th class="py-3 px-3">Flags</th>
+                        </tr>
+                    </thead>
+                    <tbody id="feed-tbody" class="divide-y divide-gray-800/60 mono">
+                        <tr>
+                            <td colspan="6" class="text-center py-8 text-gray-500">
+                                No requests recorded yet. Launch your agent with base_url="http://127.0.0.1:8765/v1".
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Script: Live Telemetry Poller -->
+    <script>
+        async function fetchStats() {
+            try {
+                const res = await fetch('/api/stats');
+                if (!res.ok) return;
+                const data = await res.json();
+                
+                const tel = data.telemetry || {};
+                const cache = data.cache || {};
+                const cfg = data.config || {};
+
+                // Metrics
+                const spent = tel.total_spent_usd || 0;
+                const maxBudget = cfg.budget_max_usd || 10;
+                document.getElementById('metric-spend').innerText = `$${spent.toFixed(4)}`;
+                document.getElementById('metric-budget').innerText = `/ $${maxBudget.toFixed(2)} max`;
+                
+                const pct = Math.min((spent / maxBudget) * 100, 100);
+                document.getElementById('budget-bar').style.width = `${pct}%`;
+
+                document.getElementById('metric-saved').innerText = `$${(cache.total_money_saved_usd || 0).toFixed(4)}`;
+                document.getElementById('metric-cache-hits').innerText = cache.total_cache_hits || 0;
+                
+                document.getElementById('metric-reqs').innerText = tel.total_requests || 0;
+                document.getElementById('metric-latency').innerText = `${tel.avg_latency_ms || 0}ms avg`;
+                document.getElementById('metric-tokens').innerText = (tel.total_tokens || 0).toLocaleString();
+                
+                document.getElementById('metric-threats').innerText = tel.security_threats_blocked || 0;
+
+                // Circuit Breaker Pill
+                const pill = document.getElementById('circuit-pill');
+                const pText = document.getElementById('circuit-text');
+                if (tel.is_circuit_breaker_tripped) {
+                    pill.className = "flex items-center space-x-2 px-3 py-1.5 rounded-lg border border-rose-900/60 bg-rose-950/40 text-rose-400 text-xs font-semibold mono";
+                    pText.innerText = "CIRCUIT TRIPPED (BLOCKED)";
+                } else {
+                    pill.className = "flex items-center space-x-2 px-3 py-1.5 rounded-lg border border-emerald-900/60 bg-emerald-950/40 text-emerald-400 text-xs font-semibold mono";
+                    pText.innerText = "CIRCUIT ARMED";
+                }
+
+                // Table
+                const tbody = document.getElementById('feed-tbody');
+                const recent = tel.recent_requests || [];
+                if (recent.length > 0) {
+                    tbody.innerHTML = recent.map(r => {
+                        const isErr = r.status.includes('Blocked') || r.status.includes('Error') || r.status.includes('429') || r.status.includes('403');
+                        const isCache = r.is_cached;
+                        const statusBadge = isErr 
+                            ? `<span class="px-2 py-0.5 rounded bg-rose-950 border border-rose-800 text-rose-400 font-bold">${r.status}</span>`
+                            : isCache 
+                            ? `<span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-800 text-emerald-400 font-bold">CACHE HIT</span>`
+                            : `<span class="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-cyan-400">200 OK</span>`;
+
+                        const flagsBadge = r.security_flags && r.security_flags.length > 0
+                            ? r.security_flags.map(f => `<span class="px-1.5 py-0.5 rounded bg-amber-950 border border-amber-800 text-amber-300 text-[10px]">${f}</span>`).join(' ')
+                            : `<span class="text-gray-600">clean</span>`;
+
+                        return `
+                            <tr class="hover:bg-white/[0.02] transition">
+                                <td class="py-3 px-3">${statusBadge}</td>
+                                <td class="py-3 px-3 text-gray-300 font-bold">${r.model}</td>
+                                <td class="py-3 px-3 text-gray-400 max-w-xs truncate" title="${r.prompt}">${r.prompt}</td>
+                                <td class="py-3 px-3 text-gray-200">$${r.cost_usd.toFixed(4)}</td>
+                                <td class="py-3 px-3 text-cyan-300">${r.latency_ms.toFixed(0)}ms</td>
+                                <td class="py-3 px-3">${flagsBadge}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (err) {
+                console.error("Telemetry fetch error:", err);
+            }
+        }
+
+        async function resetCircuit() {
+            await fetch('/api/circuit/reset', { method: 'POST' });
+            fetchStats();
+        }
+
+        async function clearCache() {
+            await fetch('/api/cache/clear', { method: 'POST' });
+            fetchStats();
+        }
+
+        setInterval(fetchStats, 2000);
+        fetchStats();
+    </script>
+</body>
+</html>
