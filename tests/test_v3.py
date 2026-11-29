@@ -267,3 +267,14 @@ def test_integrations_and_providers_api(gw):
     assert all("{gateway}" not in i["code"] for i in data["integrations"])
     names = {p["name"] for p in client.get("/api/providers").json()["providers"]}
     assert {"openai", "anthropic", "groq", "ollama", "gemini"} <= names
+
+
+def test_installable_web_app_routes(gw):
+    client, _ = gw
+    m = client.get("/manifest.webmanifest")
+    assert m.status_code == 200 and m.json()["start_url"] == "/dashboard"
+    sw = client.get("/sw.js")
+    assert sw.status_code == 200 and "javascript" in sw.headers["content-type"]
+    for asset in ("/assets/logo.svg", "/assets/icon-192.png", "/assets/icon-512.png", "/favicon.ico"):
+        assert client.get(asset).status_code == 200, asset
+    assert 'rel="manifest"' in client.get("/dashboard").text

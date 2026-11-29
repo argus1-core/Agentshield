@@ -1,19 +1,25 @@
 <div align="center">
 
-# 🛡️ AgentShield 3.0
+<img src="agentshield/ui/assets/logo.svg" alt="AgentShield logo" width="120" height="120">
+
+# AgentShield 3.0
 
 ### The local-first gateway & firewall for every AI agent
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/Version-3.0.0-cyan.svg)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-brightgreen.svg)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Tests-24_passing-success.svg)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-25_passing-success.svg)](tests/)
 [![Integrations](https://img.shields.io/badge/Integrations-49-violet.svg)](#-works-with-every-agent)
 [![Providers](https://img.shields.io/badge/Providers-15-orange.svg)](#-multi-provider-routing)
 
 **Cache duplicate prompts, scrub secrets, block jailbreaks and stop runaway agent loops — for CrewAI, LangGraph, Claude Code, Cline, n8n and 40+ more — with one base URL and zero code changes.**
 
-[What's new](#-whats-new-in-30) • [Quickstart](#-quickstart) • [Integrations](#-works-with-every-agent) • [Providers](#-multi-provider-routing) • [Dashboard](#-immersive-3d-dashboard) • [CLI](#-cli)
+<a href="https://github.com/argus1-core/Agentshield/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white"></a>
+<a href="https://github.com/argus1-core/Agentshield/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/Download-macOS-000000?style=for-the-badge&logo=apple&logoColor=white"></a>
+<a href="https://github.com/argus1-core/Agentshield/releases/latest"><img alt="Download for Linux" src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black"></a>
+
+[Download](#-download) • [What's new](#-whats-new-in-30) • [Quickstart](#-quickstart) • [Integrations](#-works-with-every-agent) • [Providers](#-multi-provider-routing) • [Dashboard](#-immersive-3d-dashboard) • [CLI](#-cli)
 
 </div>
 
@@ -45,6 +51,35 @@ AgentShield is a single local process that sits between your agents and the mode
 
 ---
 
+## 📥 Download
+
+No Python needed — grab the app for your system from the **[latest release](https://github.com/argus1-core/Agentshield/releases/latest)**:
+
+| System | File | How to start |
+| :--- | :--- | :--- |
+| **Windows 10 / 11** | `AgentShield-Windows-x64.zip` | Unzip → double-click **AgentShield.exe** |
+| **macOS** (Apple Silicon) | `AgentShield-macOS-arm64.zip` | Unzip → right-click **AgentShield** → *Open* |
+| **Linux** x64 | `AgentShield-Linux-x64.tar.gz` | Extract → `./AgentShield` |
+| **Python 3.10+** | `agentshield-3.0.0-py3-none-any.whl` | `pip install agentshield-*.whl` → `agentshield app` |
+
+The gateway starts and the dashboard opens in its own app window. In Chrome or Edge, click **Install app** in the dashboard to pin AgentShield to your Start menu, Dock or desktop with its icon — it then runs like a native app.
+
+> First launch: the apps are not code-signed yet, so Windows SmartScreen may say *"Windows protected your PC"* → **More info** → **Run anyway**. On macOS use right-click → **Open** once.
+
+<details>
+<summary>Build the app yourself</summary>
+
+```bash
+pip install ".[build]"
+pyinstaller packaging/agentshield.spec --noconfirm   # -> dist/AgentShield(.exe)
+python scripts/make_icons.py                         # regenerate icons from the logo
+```
+
+Releases are built automatically by [`.github/workflows/release.yml`](.github/workflows/release.yml) when a `v*` tag is pushed.
+</details>
+
+---
+
 ## 🚀 What's new in 3.0
 
 | | |
@@ -58,6 +93,7 @@ AgentShield is a single local process that sits between your agents and the mode
 | **🎯 Smarter injection guard** | Scans only the *new* turn. A conversation that once quoted a suspicious phrase is no longer blocked forever. |
 | **🔐 Modern secret detection** | Catches `sk-proj-…`, `sk-ant-…`, `github_pat_…`, Google, Stripe, Slack, Hugging Face, Groq keys and JWTs; scrubs inside multimodal content parts and tool results. Telemetry stores only redacted text. |
 | **💲 Updated pricing** | GPT-5 / 4.1 / o3 / o4, Claude 4.x, Gemini 2.5, DeepSeek, Mistral, Grok. Longest-match lookup fixes `gpt-4o-mini` being billed as `gpt-4o`. Local providers cost $0. |
+| **📦 One-click apps** | Standalone Windows / macOS / Linux builds, an installable web app (PWA) with its own icon, and `agentshield app` to start the gateway and open the dashboard in an app window. |
 | **🪐 Immersive 3D dashboard** | WebGL command center whose shield reacts to live traffic, now with a provider panel, per-agent breakdown and a live rate-limit control. |
 
 See [CHANGELOG.md](CHANGELOG.md) for the full list, including bug fixes.
@@ -165,7 +201,8 @@ Unprefixed models go to `--upstream` (default OpenAI) using the client's own `Au
 ## 📟 CLI
 
 ```bash
-agentshield start --budget 15 --rpm 120 --port 8765    # start the gateway
+agentshield app                                         # start + open the dashboard window
+agentshield start --budget 15 --rpm 120 --port 8765    # start the gateway (headless)
 agentshield start --upstream https://api.groq.com/openai/v1
 agentshield providers                                   # which provider keys are set
 agentshield integrations [name]                         # list / print integration snippets
@@ -217,7 +254,7 @@ Response headers: `X-AgentShield-Cache` (`HIT` / `MISS` / `BYPASS`), `X-AgentShi
 
 ```bash
 pip install -e . pytest
-pytest -v        # 24 tests: cache, circuit, security, routing, streaming, Anthropic, attribution
+pytest -v        # 25 tests: cache, circuit, security, routing, streaming, Anthropic, attribution
 ```
 
 The gateway tests run against a mocked upstream (`httpx.MockTransport`), so no API keys are needed.

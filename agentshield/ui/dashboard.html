@@ -6,6 +6,16 @@
 <title>AgentShield — AI Gateway & Firewall</title>
 <meta name="description" content="Local-first AI gateway: prompt cache, PII scrubber, injection guard and runaway-loop circuit breaker.">
 <meta name="theme-color" content="#05060a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AgentShield">
+<meta property="og:title" content="AgentShield">
+<meta property="og:description" content="Local-first gateway & firewall for every AI agent.">
+<meta property="og:image" content="/assets/social-preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -77,6 +87,9 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
   box-shadow:0 10px 40px -10px rgba(0,0,0,.5);transition:background .3s}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:-.01em}
 .brand-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(77,226,255,.2),rgba(139,123,255,.25));border:1px solid rgba(77,226,255,.35);color:var(--cyan)}
+.brand-logo{width:34px;height:34px;border-radius:10px;filter:drop-shadow(0 0 10px rgba(77,226,255,.35));flex:none}
+@media (display-mode: standalone){ .topbar{top:8px} }
+@media (max-width:640px){ #install-btn span{display:none} }
 .brand .tag{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--cyan);padding:2px 7px;border-radius:999px;border:1px solid rgba(77,226,255,.3);background:rgba(77,226,255,.06)}
 .links{display:flex;gap:2px}
 .links a{font-size:13.5px;font-weight:500;color:var(--muted);padding:8px 13px;border-radius:10px;transition:color .2s,background .2s;position:relative}
@@ -517,7 +530,7 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
 <div id="loader">
   <div class="ld-ring">
     <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="54"/><circle class="fgc" id="ld-arc" cx="60" cy="60" r="54"/></svg>
-    <div class="ld-pct"><span id="ld-pct">0</span></div>
+    <div class="ld-pct"><img src="/assets/logo.svg" alt="" width="58" height="58" style="position:absolute;opacity:.18"><span id="ld-pct" style="position:relative">0</span></div>
   </div>
   <div class="ld-log" id="ld-log"></div>
 </div>
@@ -530,7 +543,7 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
 <!-- Top bar -->
 <header class="topbar">
   <a class="brand" href="#hero">
-    <span class="brand-mark"><svg class="i"><use href="#i-shield"/></svg></span>
+    <img class="brand-logo" src="/assets/logo.svg" alt="" width="34" height="34">
     <span>AgentShield</span>
     <span class="tag" id="ver-tag">v3.0</span>
   </a>
@@ -546,6 +559,7 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
     <button id="sound-btn" class="icon-btn" onclick="toggleAudio()" aria-label="Toggle sound">
       <svg class="i" id="sound-icon"><use href="#i-sound"/></svg><span id="sound-text" class="sr">Audio: ON</span>
     </button>
+    <button id="install-btn" class="btn btn-primary sm hidden" onclick="installApp()" title="Install AgentShield as an app"><svg class="i" style="width:15px;height:15px"><use href="#i-download"/></svg><span>Install app</span></button>
     <button class="btn btn-ghost sm" onclick="openGuide(0)">Guide</button>
     <button class="icon-btn menu-btn" onclick="toggleMenu(true)" aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>
   </div>
@@ -2223,6 +2237,34 @@ function pulse3DShield(type, quiet = false) {
 /* =========================================================
    Boot
    ========================================================= */
+/* =========================================================
+   Installable app (PWA)
+   ========================================================= */
+let deferredInstall = null;
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  $('install-btn').classList.remove('hidden');
+});
+addEventListener('appinstalled', () => {
+  deferredInstall = null;
+  $('install-btn').classList.add('hidden');
+  showToast('AgentShield installed', 'Open it from your Start menu, Dock or desktop like any app.', 'success', 'APP');
+});
+async function installApp() {
+  if (!deferredInstall) {
+    showToast('Install from the browser menu', 'Use the install icon in the address bar, or Menu > Apps > Install AgentShield.', 'info', 'TIP');
+    return;
+  }
+  deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall = null;
+  $('install-btn').classList.add('hidden');
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   $('gateway-url').textContent = GATEWAY;
   $('foot-gateway').textContent = GATEWAY;

@@ -220,6 +220,11 @@ def main():
     p_start.add_argument("--no-guard", action="store_true", help="Disable injection firewall")
     p_start.add_argument("--rpm", type=int, default=60, help="Max requests per minute (default: 60)")
 
+    # app
+    p_app = subparsers.add_parser("app", help="Start the gateway and open the dashboard in an app window")
+    p_app.add_argument("--port", type=int, default=8765)
+    p_app.add_argument("--no-browser", action="store_true")
+
     # providers
     subparsers.add_parser("providers", help="List routable providers and which API keys are configured")
 
@@ -247,6 +252,9 @@ def main():
         cmd_start(args)
     elif args.command == "stats":
         cmd_stats(args)
+    elif args.command == "app":
+        from agentshield.app import main as app_main
+        app_main(["--port", str(args.port)] + (["--no-browser"] if args.no_browser else []))
     elif args.command == "providers":
         cmd_providers(args)
     elif args.command == "integrations":

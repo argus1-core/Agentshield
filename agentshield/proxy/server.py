@@ -22,7 +22,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import httpx
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
 from agentshield import __version__
@@ -615,6 +616,27 @@ def create_app(config: Optional[ShieldConfig] = None, transport: Optional[httpx.
             return {"status": "tripped", "reason": circuit.trip_reason}
 
         return {"status": "unknown simulation type"}
+
+    # ------------------------------------------------------------------ installable web app (PWA)
+
+    ui_dir = ui_path.parent
+    assets_dir = ui_dir / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+    @app.get("/manifest.webmanifest")
+    async def manifest():
+        return FileResponse(ui_dir / "manifest.webmanifest", media_type="application/manifest+json")
+
+    @app.get("/sw.js")
+    async def service_worker():
+        # Served from the root so its scope covers the whole dashboard.
+        return FileResponse(ui_dir / "sw.js", media_type="application/javascript",
+                            headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+    @app.get("/favicon.ico")
+    async def favicon():
+        return FileResponse(assets_dir / "favicon.ico", media_type="image/x-icon")
 
     @app.get("/")
     async def root():

@@ -12,7 +12,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
-pytest -v                          # 24 tests, no API keys needed
+pytest -v                          # 25 tests, no API keys needed
 agentshield start --port 8765      # dashboard at http://127.0.0.1:8765/dashboard
 ```
 
