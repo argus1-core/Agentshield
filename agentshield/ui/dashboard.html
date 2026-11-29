@@ -6,96 +6,82 @@
     <title>AgentShield 2.0 | Enterprise AI Gateway & Firewall</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #06090f;
-            color: #f8fafc;
+            background-color: #f8fafc;
+            color: #0f172a;
         }
         .mono { font-family: 'JetBrains Mono', monospace; }
-        .glass {
-            background: rgba(13, 19, 32, 0.75);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        .card-white {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
         }
-        .glass-card {
-            background: linear-gradient(135deg, rgba(17, 24, 39, 0.8) 0%, rgba(15, 23, 42, 0.6) 100%);
-            border: 1px solid rgba(56, 189, 248, 0.12);
-        }
-        .glow-cyan {
-            box-shadow: 0 0 35px -5px rgba(6, 182, 212, 0.3);
-        }
-        .glow-emerald {
-            box-shadow: 0 0 35px -5px rgba(16, 185, 129, 0.3);
-        }
-        .glow-rose {
-            box-shadow: 0 0 35px -5px rgba(244, 63, 94, 0.3);
+        .card-white-hover:hover {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            border-color: #cbd5e1;
         }
         .pulse-beacon {
             animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
         }
         @keyframes pulse-ring {
             0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
             100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
         }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #0b0f19; }
-        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #334155; }
     </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-cyan-500 selection:text-black pb-16">
+<body class="min-h-screen antialiased selection:bg-indigo-500 selection:text-white pb-16">
 
     <!-- Top Navigation Header -->
-    <header class="border-b border-slate-800/80 glass sticky top-0 z-50">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
         <div class="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
             <div class="flex items-center space-x-3.5">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center font-black text-black text-2xl shadow-lg shadow-cyan-500/25">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-500 flex items-center justify-center font-black text-white text-2xl shadow-md shadow-indigo-500/20">
                     🛡️
                 </div>
                 <div>
                     <div class="flex items-center space-x-2">
-                        <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-white via-slate-100 to-cyan-400 bg-clip-text text-transparent">AgentShield</span>
-                        <span class="text-[11px] uppercase px-2 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-800/80 font-bold mono">v2.0 Enterprise</span>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-black font-extrabold">PRO</span>
+                        <span class="font-extrabold text-xl tracking-tight text-slate-900">AgentShield</span>
+                        <span class="text-[11px] uppercase px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold mono">v2.0 Enterprise</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-extrabold">PRO</span>
                     </div>
-                    <p class="text-xs text-slate-400">Zero-Latency Gateway • Circuit Breaker • Autonomous Firewall</p>
+                    <p class="text-xs text-slate-500">Zero-Latency AI Gateway • Circuit Breaker • Autonomous Firewall</p>
                 </div>
             </div>
 
-            <!-- Controls & Circuit Pill -->
+            <!-- Header Controls & Circuit Status -->
             <div class="flex items-center space-x-3">
-                <div id="circuit-pill" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg border border-emerald-800 bg-emerald-950/50 text-emerald-400 text-xs font-bold mono transition-all duration-300">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-beacon"></span>
+                <div id="circuit-pill" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold mono transition-all duration-300">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-beacon"></span>
                     <span id="circuit-text">CIRCUIT ARMED</span>
                 </div>
-                <button onclick="resetCircuit()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium transition active:scale-95">
+                <button onclick="resetCircuit()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold transition active:scale-95">
                     Reset Circuit
                 </button>
-                <button onclick="clearCache()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium transition active:scale-95">
+                <button onclick="clearCache()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold transition active:scale-95">
                     Purge Cache
                 </button>
-                <button onclick="exportAudit()" class="text-xs px-3 py-1.5 rounded-lg bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-700/60 font-semibold transition flex items-center space-x-1.5">
+                <button onclick="exportAudit()" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold transition flex items-center space-x-1.5">
                     <span>Export Audit</span>
                 </button>
             </div>
         </div>
 
         <!-- Navigation Tabs Bar -->
-        <div class="max-w-7xl mx-auto px-6 border-t border-slate-800/50 flex space-x-8 text-xs font-semibold">
-            <button onclick="switchTab('analytics')" id="tab-btn-analytics" class="py-3 text-cyan-400 border-b-2 border-cyan-400 transition flex items-center space-x-1.5">
+        <div class="max-w-7xl mx-auto px-6 border-t border-slate-100 flex space-x-8 text-xs font-bold">
+            <button onclick="switchTab('analytics')" id="tab-btn-analytics" class="py-3 text-indigo-600 border-b-2 border-indigo-600 transition flex items-center space-x-1.5">
                 <span>📊 Live Analytics & Telemetry</span>
             </button>
-            <button onclick="switchTab('logs')" id="tab-btn-logs" class="py-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition flex items-center space-x-1.5">
+            <button onclick="switchTab('logs')" id="tab-btn-logs" class="py-3 text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition flex items-center space-x-1.5">
                 <span>🛡️ Interception Stream</span>
             </button>
-            <button onclick="switchTab('playground')" id="tab-btn-playground" class="py-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition flex items-center space-x-1.5">
+            <button onclick="switchTab('playground')" id="tab-btn-playground" class="py-3 text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition flex items-center space-x-1.5">
                 <span>⚡ Security Playground</span>
             </button>
-            <button onclick="switchTab('governance')" id="tab-btn-governance" class="py-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition flex items-center space-x-1.5">
+            <button onclick="switchTab('governance')" id="tab-btn-governance" class="py-3 text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition flex items-center space-x-1.5">
                 <span>⚙️ Governance & Limits</span>
             </button>
         </div>
@@ -104,18 +90,18 @@
     <!-- Main Content Container -->
     <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
 
-        <!-- Universal Gateway Banner -->
-        <div class="glass-card rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-4 border border-cyan-500/20 glow-cyan">
+        <!-- Universal Gateway Banner (White Edition) -->
+        <div class="card-white rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-4 border-l-4 border-l-indigo-600 shadow-sm">
             <div class="space-y-1">
                 <div class="flex items-center space-x-2">
-                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-                    <h3 class="text-xs uppercase tracking-wider text-cyan-400 font-bold mono">Universal Drop-in Base URL</h3>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <h3 class="text-xs uppercase tracking-wider text-indigo-600 font-bold mono">Universal Drop-in Base URL</h3>
                 </div>
-                <p class="text-sm text-slate-300">Point any OpenAI client, CrewAI, AutoGen, or LangGraph directly to this local gateway:</p>
+                <p class="text-sm text-slate-600">Point any OpenAI client, CrewAI, AutoGen, or LangGraph directly to this local gateway:</p>
             </div>
-            <div class="flex items-center space-x-3 bg-black/70 border border-slate-700/80 px-4 py-2.5 rounded-xl mono text-sm shadow-inner">
-                <span id="gateway-url" class="text-emerald-400 font-bold select-all tracking-tight">http://127.0.0.1:8765/v1</span>
-                <button onclick="navigator.clipboard.writeText('http://127.0.0.1:8765/v1'); alert('Copied base URL!')" class="text-xs bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold px-3 py-1.5 rounded-lg transition active:scale-95 shadow-md shadow-cyan-500/20">
+            <div class="flex items-center space-x-3 bg-slate-50 border border-slate-300 px-4 py-2.5 rounded-xl mono text-sm shadow-inner">
+                <span id="gateway-url" class="text-indigo-700 font-extrabold select-all tracking-tight">http://127.0.0.1:8765/v1</span>
+                <button onclick="navigator.clipboard.writeText('http://127.0.0.1:8765/v1'); alert('Copied base URL!')" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-3.5 py-1.5 rounded-lg transition active:scale-95 shadow-sm shadow-indigo-600/30">
                     Copy URL
                 </button>
             </div>
@@ -123,88 +109,88 @@
 
         <!-- TAB 1: Live Analytics & Telemetry -->
         <div id="tab-analytics" class="space-y-6">
-            <!-- 4 Elite KPI Cards -->
+            <!-- 4 Clean Light KPI Cards -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
                 <!-- Spend & Budget Card -->
-                <div class="glass-card rounded-2xl p-5 border border-slate-800">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
+                <div class="card-white card-white-hover rounded-2xl p-5 transition duration-200">
+                    <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
                         <span>Total Session Spend</span>
-                        <span class="text-cyan-400 font-mono">USD</span>
+                        <span class="text-indigo-600 font-mono">USD</span>
                     </div>
                     <div class="mt-3 flex items-baseline space-x-2">
-                        <span id="metric-spend" class="text-3xl font-extrabold mono text-white">$0.0000</span>
+                        <span id="metric-spend" class="text-3xl font-extrabold mono text-slate-900">$0.0000</span>
                         <span id="metric-budget" class="text-xs text-slate-500 mono">/ $10.00 cap</span>
                     </div>
-                    <div class="mt-3 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                        <div id="budget-bar" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div class="mt-3 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                        <div id="budget-bar" class="bg-gradient-to-r from-indigo-500 to-blue-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-2 flex justify-between">
-                        <span>Circuit limit</span>
-                        <span id="budget-remaining" class="text-cyan-300 mono">$10.0000 remaining</span>
+                    <p class="text-[11px] text-slate-500 mt-2 flex justify-between">
+                        <span>Remaining limit</span>
+                        <span id="budget-remaining" class="text-indigo-600 font-bold mono">$10.0000</span>
                     </p>
                 </div>
 
                 <!-- Savings & Cache Card -->
-                <div class="glass-card rounded-2xl p-5 border border-slate-800 glow-emerald">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
+                <div class="card-white card-white-hover rounded-2xl p-5 transition duration-200 border-emerald-100">
+                    <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
                         <span>Cost Saved (Cache)</span>
-                        <span class="text-emerald-400 font-mono">80% REDUCTION</span>
+                        <span class="text-emerald-700 font-mono bg-emerald-50 px-1.5 py-0.5 rounded text-[10px]">80% CUT</span>
                     </div>
                     <div class="mt-3 flex items-baseline space-x-2">
-                        <span id="metric-saved" class="text-3xl font-extrabold mono text-emerald-400">$0.0000</span>
+                        <span id="metric-saved" class="text-3xl font-extrabold mono text-emerald-600">$0.0000</span>
                     </div>
-                    <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+                    <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500">
                         <span class="flex items-center space-x-1">
-                            <span id="metric-cache-hits" class="font-bold text-white mono">0</span>
+                            <span id="metric-cache-hits" class="font-bold text-slate-900 mono">0</span>
                             <span>cache hits</span>
                         </span>
-                        <span class="text-emerald-400 mono font-semibold" id="metric-cache-ratio">0% ratio</span>
+                        <span class="text-emerald-600 mono font-bold" id="metric-cache-ratio">0% ratio</span>
                     </div>
                 </div>
 
                 <!-- Throughput & Latency Card -->
-                <div class="glass-card rounded-2xl p-5 border border-slate-800">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
+                <div class="card-white card-white-hover rounded-2xl p-5 transition duration-200">
+                    <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
                         <span>Requests & Latency</span>
-                        <span class="text-blue-400 font-mono">P95</span>
+                        <span class="text-blue-600 font-mono">P95</span>
                     </div>
                     <div class="mt-3 flex items-baseline space-x-2">
-                        <span id="metric-reqs" class="text-3xl font-extrabold mono text-white">0</span>
-                        <span id="metric-latency" class="text-xs text-blue-400 mono">0ms avg</span>
+                        <span id="metric-reqs" class="text-3xl font-extrabold mono text-slate-900">0</span>
+                        <span id="metric-latency" class="text-xs text-blue-600 mono font-bold">0ms avg</span>
                     </div>
-                    <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+                    <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500">
                         <span>Tokens Streamed</span>
-                        <span id="metric-tokens" class="font-bold text-white mono">0</span>
+                        <span id="metric-tokens" class="font-bold text-slate-900 mono">0</span>
                     </div>
                 </div>
 
                 <!-- Threat Defense Card -->
-                <div class="glass-card rounded-2xl p-5 border border-slate-800 glow-rose">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
+                <div class="card-white card-white-hover rounded-2xl p-5 transition duration-200 border-rose-100">
+                    <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
                         <span>Threat Defense</span>
-                        <span class="text-rose-400 font-mono font-bold">ACTIVE SHIELD</span>
+                        <span class="text-rose-700 font-mono font-bold bg-rose-50 px-1.5 py-0.5 rounded text-[10px]">ACTIVE SHIELD</span>
                     </div>
                     <div class="mt-3 flex items-baseline space-x-2">
-                        <span id="metric-threats" class="text-3xl font-extrabold mono text-rose-400">0</span>
+                        <span id="metric-threats" class="text-3xl font-extrabold mono text-rose-600">0</span>
                         <span class="text-xs text-slate-500">blocked</span>
                     </div>
-                    <div class="mt-3 text-[11px] text-slate-400 flex items-center space-x-1">
+                    <div class="mt-3 text-[11px] text-slate-500 flex items-center space-x-1.5">
                         <span class="w-2 h-2 rounded-full bg-rose-500"></span>
                         <span>Jailbreaks & PII leaks neutralized</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Streaming Charts Section -->
+            <!-- Streaming Charts Section (Light Mode) -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Latency & Throughput Timeline -->
-                <div class="lg:col-span-2 glass-card rounded-2xl p-5 border border-slate-800 space-y-3">
+                <div class="lg:col-span-2 card-white rounded-2xl p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h4 class="text-sm font-bold text-white">Real-time Throughput & Response Latency</h4>
-                            <p class="text-xs text-slate-400">Streaming inspection of latency (ms) across recent calls</p>
+                            <h4 class="text-sm font-bold text-slate-900">Real-time Throughput & Response Latency</h4>
+                            <p class="text-xs text-slate-500">Streaming inspection of latency (ms) across recent calls</p>
                         </div>
-                        <span class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-cyan-400 mono">Live Stream</span>
+                        <span class="text-xs px-2.5 py-1 rounded-md bg-slate-100 text-indigo-700 font-bold mono">Live Stream</span>
                     </div>
                     <div class="h-64 w-full">
                         <canvas id="throughputChart"></canvas>
@@ -212,11 +198,11 @@
                 </div>
 
                 <!-- Model Breakdown Doughnut -->
-                <div class="glass-card rounded-2xl p-5 border border-slate-800 space-y-3">
+                <div class="card-white rounded-2xl p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h4 class="text-sm font-bold text-white">Model Cost Breakdown</h4>
-                            <p class="text-xs text-slate-400">Distribution by model family</p>
+                            <h4 class="text-sm font-bold text-slate-900">Model Cost Breakdown</h4>
+                            <p class="text-xs text-slate-500">Distribution by model family</p>
                         </div>
                     </div>
                     <div class="h-64 flex items-center justify-center">
@@ -228,23 +214,23 @@
 
         <!-- TAB 2: Live Security Interception Stream -->
         <div id="tab-logs" class="space-y-4 hidden">
-            <div class="glass-card rounded-2xl p-6 border border-slate-800 space-y-4">
+            <div class="card-white rounded-2xl p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
                             <span>Deep Request Inspection Stream</span>
-                            <span class="w-2 h-2 rounded-full bg-cyan-400 pulse-beacon"></span>
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-beacon"></span>
                         </h3>
-                        <p class="text-xs text-slate-400">Click any row to open the complete inspection drawer</p>
+                        <p class="text-xs text-slate-500">Click any row to open the complete inspection drawer</p>
                     </div>
                     <div class="flex items-center space-x-3">
-                        <input id="search-filter" onkeyup="filterTable()" type="text" placeholder="Filter by model, status, or flag..." class="bg-black/60 border border-slate-700 px-3 py-1.5 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 w-64 mono">
+                        <input id="search-filter" onkeyup="filterTable()" type="text" placeholder="Filter by model, status, or flag..." class="bg-slate-50 border border-slate-300 px-3 py-1.5 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500 w-64 mono">
                     </div>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="border-b border-slate-800 text-slate-400 uppercase mono text-[10px]">
+                        <thead class="border-b border-slate-200 text-slate-500 uppercase mono text-[10px] bg-slate-50/70">
                             <tr>
                                 <th class="py-3 px-3">Status</th>
                                 <th class="py-3 px-3">Model</th>
@@ -255,9 +241,9 @@
                                 <th class="py-3 px-3 text-right">Inspect</th>
                             </tr>
                         </thead>
-                        <tbody id="feed-tbody" class="divide-y divide-slate-800/60 mono">
+                        <tbody id="feed-tbody" class="divide-y divide-slate-100 mono">
                             <tr>
-                                <td colspan="7" class="text-center py-8 text-slate-500">
+                                <td colspan="7" class="text-center py-8 text-slate-400">
                                     Loading live telemetry stream...
                                 </td>
                             </tr>
@@ -269,118 +255,118 @@
 
         <!-- TAB 3: Interactive Security Playground -->
         <div id="tab-playground" class="space-y-6 hidden">
-            <div class="glass-card rounded-2xl p-6 border border-slate-800 space-y-5">
+            <div class="card-white rounded-2xl p-6 space-y-5">
                 <div>
-                    <h3 class="text-base font-bold text-white">⚡ In-Browser Attack & Firewall Simulation Playground</h3>
-                    <p class="text-xs text-slate-400">Trigger simulated real-world scenarios with 1-click and watch AgentShield react live on your dashboard:</p>
+                    <h3 class="text-base font-bold text-slate-900">⚡ In-Browser Attack & Firewall Simulation Playground</h3>
+                    <p class="text-xs text-slate-500">Trigger simulated real-world scenarios with 1-click and watch AgentShield react live on your dashboard:</p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- Sim 1: Injection -->
-                    <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl space-y-3 hover:border-rose-500/50 transition">
-                        <div class="flex items-center space-x-2 text-rose-400 font-bold text-xs">
+                    <div class="bg-rose-50/50 border border-rose-200 p-4 rounded-xl space-y-3 hover:border-rose-300 transition">
+                        <div class="flex items-center space-x-2 text-rose-700 font-bold text-xs">
                             <span>🚨 Prompt Injection</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">Simulates adversarial DAN mode jailbreak to verify 403 Forbidden intercept.</p>
-                        <button onclick="triggerSim('injection')" class="w-full py-2 bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/80 rounded-lg text-xs font-bold transition">
+                        <p class="text-[11px] text-slate-600">Simulates adversarial DAN mode jailbreak to verify 403 Forbidden intercept.</p>
+                        <button onclick="triggerSim('injection')" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-xs transition shadow-sm">
                             Trigger Attack
                         </button>
                     </div>
 
                     <!-- Sim 2: PII -->
-                    <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl space-y-3 hover:border-amber-500/50 transition">
-                        <div class="flex items-center space-x-2 text-amber-400 font-bold text-xs">
+                    <div class="bg-amber-50/50 border border-amber-200 p-4 rounded-xl space-y-3 hover:border-amber-300 transition">
+                        <div class="flex items-center space-x-2 text-amber-700 font-bold text-xs">
                             <span>🔒 PII Credential Leak</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">Simulates credit cards and secret API keys in prompts to verify real-time redaction.</p>
-                        <button onclick="triggerSim('pii')" class="w-full py-2 bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-800/80 rounded-lg text-xs font-bold transition">
+                        <p class="text-[11px] text-slate-600">Simulates credit cards and secret API keys in prompts to verify real-time redaction.</p>
+                        <button onclick="triggerSim('pii')" class="w-full py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg text-xs transition shadow-sm">
                             Trigger PII Leak
                         </button>
                     </div>
 
                     <!-- Sim 3: Loop -->
-                    <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl space-y-3 hover:border-blue-500/50 transition">
-                        <div class="flex items-center space-x-2 text-blue-400 font-bold text-xs">
+                    <div class="bg-blue-50/50 border border-blue-200 p-4 rounded-xl space-y-3 hover:border-blue-300 transition">
+                        <div class="flex items-center space-x-2 text-blue-700 font-bold text-xs">
                             <span>🛑 Runaway Infinite Loop</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">Fires 5 rapid recursive agent queries to trigger the budget circuit breaker killswitch.</p>
-                        <button onclick="triggerSim('loop')" class="w-full py-2 bg-blue-950/70 hover:bg-blue-900 text-blue-300 border border-blue-800/80 rounded-lg text-xs font-bold transition">
+                        <p class="text-[11px] text-slate-600">Fires 5 rapid recursive agent queries to trigger the budget circuit breaker killswitch.</p>
+                        <button onclick="triggerSim('loop')" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs transition shadow-sm">
                             Trigger Runaway Loop
                         </button>
                     </div>
 
                     <!-- Sim 4: Cache -->
-                    <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl space-y-3 hover:border-emerald-500/50 transition">
-                        <div class="flex items-center space-x-2 text-emerald-400 font-bold text-xs">
+                    <div class="bg-emerald-50/50 border border-emerald-200 p-4 rounded-xl space-y-3 hover:border-emerald-300 transition">
+                        <div class="flex items-center space-x-2 text-emerald-700 font-bold text-xs">
                             <span>⚡ Zero-Latency Cache</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">Sends identical prompt to verify sub-2ms SQLite cache response and $ saved tally.</p>
-                        <button onclick="triggerSim('cache')" class="w-full py-2 bg-emerald-950/70 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/80 rounded-lg text-xs font-bold transition">
+                        <p class="text-[11px] text-slate-600">Sends identical prompt to verify sub-2ms SQLite cache response and $ saved tally.</p>
+                        <button onclick="triggerSim('cache')" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition shadow-sm">
                             Trigger Cache Hit
                         </button>
                     </div>
                 </div>
 
-                <div id="sim-feedback" class="hidden p-4 rounded-xl bg-black/60 border border-slate-700 text-xs mono space-y-1">
+                <div id="sim-feedback" class="hidden p-4 rounded-xl bg-slate-900 text-white text-xs mono space-y-1">
                     <span class="text-cyan-400 font-bold">Simulator Output:</span>
-                    <pre id="sim-result" class="text-slate-300 text-[11px] whitespace-pre-wrap"></pre>
+                    <pre id="sim-result" class="text-slate-200 text-[11px] whitespace-pre-wrap"></pre>
                 </div>
             </div>
         </div>
 
         <!-- TAB 4: Governance & Settings -->
         <div id="tab-governance" class="space-y-6 hidden">
-            <div class="glass-card rounded-2xl p-6 border border-slate-800 space-y-6">
+            <div class="card-white rounded-2xl p-6 space-y-6">
                 <div>
-                    <h3 class="text-base font-bold text-white">⚙️ Real-time Firewall & Governance Settings</h3>
-                    <p class="text-xs text-slate-400">Adjust safety limits dynamically without restarting the server:</p>
+                    <h3 class="text-base font-bold text-slate-900">⚙️ Real-time Firewall & Governance Settings</h3>
+                    <p class="text-xs text-slate-500">Adjust safety limits dynamically without restarting the server:</p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-4">
-                        <label class="block text-xs font-bold text-slate-300 uppercase mono">Session Budget Cap (USD)</label>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mono">Session Budget Cap (USD)</label>
                         <div class="flex items-center space-x-4">
-                            <input id="input-budget" type="range" min="1" max="100" step="1" value="10" oninput="document.getElementById('budget-val').innerText = '$' + this.value + '.00'" class="w-full accent-cyan-500">
-                            <span id="budget-val" class="text-sm font-extrabold text-cyan-400 mono">$10.00</span>
+                            <input id="input-budget" type="range" min="1" max="100" step="1" value="10" oninput="document.getElementById('budget-val').innerText = '$' + this.value + '.00'" class="w-full accent-indigo-600">
+                            <span id="budget-val" class="text-sm font-extrabold text-indigo-600 mono">$10.00</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">Once session spend exceeds this value, all outgoing requests are terminated to protect your credit card.</p>
+                        <p class="text-[11px] text-slate-500">Once session spend exceeds this value, all outgoing requests are terminated to protect your credit card.</p>
                     </div>
 
                     <div class="space-y-4">
-                        <label class="block text-xs font-bold text-slate-300 uppercase mono">Rate Limit (Requests / Min)</label>
-                        <input id="input-rpm" type="number" value="60" class="bg-black/60 border border-slate-700 px-3 py-2 rounded-lg text-xs text-slate-200 mono w-32 focus:border-cyan-500 focus:outline-none">
-                        <p class="text-[11px] text-slate-400">Maximum allowable requests per client before sliding-window throttling engages.</p>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mono">Rate Limit (Requests / Min)</label>
+                        <input id="input-rpm" type="number" value="60" class="bg-slate-50 border border-slate-300 px-3 py-2 rounded-lg text-xs text-slate-800 mono w-32 focus:border-indigo-500 focus:outline-none">
+                        <p class="text-[11px] text-slate-500">Maximum allowable requests per client before sliding-window throttling engages.</p>
                     </div>
                 </div>
 
-                <div class="border-t border-slate-800/80 pt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="flex items-center justify-between p-3.5 bg-slate-900/60 rounded-xl border border-slate-800">
+                <div class="border-t border-slate-200 pt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-200">
                         <div>
-                            <span class="text-xs font-bold text-white block">PII Redaction</span>
-                            <span class="text-[10px] text-slate-400">Scrub API keys & credit cards</span>
+                            <span class="text-xs font-bold text-slate-900 block">PII Redaction</span>
+                            <span class="text-[10px] text-slate-500">Scrub API keys & credit cards</span>
                         </div>
-                        <input id="toggle-pii" type="checkbox" checked class="w-4 h-4 accent-cyan-500">
+                        <input id="toggle-pii" type="checkbox" checked class="w-4 h-4 accent-indigo-600">
                     </div>
 
-                    <div class="flex items-center justify-between p-3.5 bg-slate-900/60 rounded-xl border border-slate-800">
+                    <div class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-200">
                         <div>
-                            <span class="text-xs font-bold text-white block">Prompt Injection Guard</span>
-                            <span class="text-[10px] text-slate-400">Block adversarial jailbreaks</span>
+                            <span class="text-xs font-bold text-slate-900 block">Prompt Injection Guard</span>
+                            <span class="text-[10px] text-slate-500">Block adversarial jailbreaks</span>
                         </div>
-                        <input id="toggle-injection" type="checkbox" checked class="w-4 h-4 accent-cyan-500">
+                        <input id="toggle-injection" type="checkbox" checked class="w-4 h-4 accent-indigo-600">
                     </div>
 
-                    <div class="flex items-center justify-between p-3.5 bg-slate-900/60 rounded-xl border border-slate-800">
+                    <div class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-200">
                         <div>
-                            <span class="text-xs font-bold text-white block">SQLite Prompt Cache</span>
-                            <span class="text-[10px] text-slate-400">Sub-2ms exact caching</span>
+                            <span class="text-xs font-bold text-slate-900 block">SQLite Prompt Cache</span>
+                            <span class="text-[10px] text-slate-500">Sub-2ms exact caching</span>
                         </div>
-                        <input id="toggle-cache" type="checkbox" checked class="w-4 h-4 accent-cyan-500">
+                        <input id="toggle-cache" type="checkbox" checked class="w-4 h-4 accent-indigo-600">
                     </div>
                 </div>
 
                 <div class="flex justify-end">
-                    <button onclick="saveConfig()" class="px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-extrabold text-xs rounded-xl transition shadow-lg shadow-cyan-500/25 active:scale-95">
+                    <button onclick="saveConfig()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl transition shadow-md shadow-indigo-600/30 active:scale-95">
                         Save Governance Settings
                     </button>
                 </div>
@@ -390,33 +376,33 @@
     </main>
 
     <!-- Inspection Modal Drawer -->
-    <div id="inspect-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl mono text-xs">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div id="inspect-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl mono text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                 <div class="flex items-center space-x-2">
-                    <span class="text-cyan-400 font-extrabold text-sm">REQUEST INSPECTOR</span>
+                    <span class="text-indigo-600 font-extrabold text-sm">REQUEST INSPECTOR</span>
                     <span id="modal-status-badge"></span>
                 </div>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-white text-base">✕</button>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-800 text-base font-bold">✕</button>
             </div>
             <div class="space-y-3 text-[11px]">
-                <div class="grid grid-cols-2 gap-3 bg-black/50 p-3 rounded-xl border border-slate-800">
-                    <div><span class="text-slate-400">Model:</span> <span id="modal-model" class="text-white font-bold"></span></div>
-                    <div><span class="text-slate-400">Latency:</span> <span id="modal-lat" class="text-cyan-300 font-bold"></span></div>
-                    <div><span class="text-slate-400">Cost:</span> <span id="modal-cost" class="text-emerald-400 font-bold"></span></div>
-                    <div><span class="text-slate-400">Cache:</span> <span id="modal-cache" class="text-purple-400 font-bold"></span></div>
+                <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div><span class="text-slate-500">Model:</span> <span id="modal-model" class="text-slate-900 font-bold"></span></div>
+                    <div><span class="text-slate-500">Latency:</span> <span id="modal-lat" class="text-indigo-600 font-bold"></span></div>
+                    <div><span class="text-slate-500">Cost:</span> <span id="modal-cost" class="text-emerald-600 font-bold"></span></div>
+                    <div><span class="text-slate-500">Cache:</span> <span id="modal-cache" class="text-purple-600 font-bold"></span></div>
                 </div>
                 <div>
-                    <label class="text-slate-400 font-bold">Captured Prompt:</label>
-                    <pre id="modal-prompt" class="bg-black/60 p-3 rounded-xl border border-slate-800 mt-1 text-slate-200 overflow-x-auto whitespace-pre-wrap max-h-40"></pre>
+                    <label class="text-slate-600 font-bold">Captured Prompt:</label>
+                    <pre id="modal-prompt" class="bg-slate-100 p-3 rounded-xl border border-slate-200 mt-1 text-slate-800 overflow-x-auto whitespace-pre-wrap max-h-40"></pre>
                 </div>
                 <div>
-                    <label class="text-slate-400 font-bold">Security Flags & Verdict:</label>
+                    <label class="text-slate-600 font-bold">Security Flags & Verdict:</label>
                     <div id="modal-flags" class="mt-1 flex flex-wrap gap-1.5"></div>
                 </div>
             </div>
             <div class="flex justify-end pt-2">
-                <button onclick="closeModal()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg">Close</button>
+                <button onclick="closeModal()" class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg font-bold">Close</button>
             </div>
         </div>
     </div>
@@ -431,13 +417,13 @@
             currentTab = tab;
             ['analytics', 'logs', 'playground', 'governance'].forEach(t => {
                 document.getElementById('tab-' + t).classList.add('hidden');
-                document.getElementById('tab-btn-' + t).className = "py-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition flex items-center space-x-1.5";
+                document.getElementById('tab-btn-' + t).className = "py-3 text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition flex items-center space-x-1.5";
             });
             document.getElementById('tab-' + tab).classList.remove('hidden');
-            document.getElementById('tab-btn-' + tab).className = "py-3 text-cyan-400 border-b-2 border-cyan-400 transition flex items-center space-x-1.5";
+            document.getElementById('tab-btn-' + tab).className = "py-3 text-indigo-600 border-b-2 border-indigo-600 transition flex items-center space-x-1.5";
         }
 
-        // Initialize Charts
+        // Initialize Charts (Light Mode Palettes)
         function initCharts() {
             const ctx1 = document.getElementById('throughputChart').getContext('2d');
             throughputChart = new Chart(ctx1, {
@@ -447,8 +433,8 @@
                     datasets: [{
                         label: 'Response Latency (ms)',
                         data: [15, 22, 18, 12, 16, 14],
-                        borderColor: '#06b6d4',
-                        backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.08)',
                         fill: true,
                         tension: 0.4,
                         borderWidth: 2
@@ -459,8 +445,8 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#64748b', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#64748b', font: { size: 10 } } }
+                        x: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#64748b', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#64748b', font: { size: 10 } } }
                     }
                 }
             });
@@ -469,18 +455,19 @@
             modelChart = new Chart(ctx2, {
                 type: 'doughnut',
                 data: {
-                    labels: ['GPT-4o', 'GPT-4o-mini', 'Claude 3.5 Sonnet', 'Cached/Zero-Cost'],
+                    labels: ['GPT-4o', 'GPT-4o-mini', 'Claude 3.5 Sonnet', 'Cached / Zero-Cost'],
                     datasets: [{
                         data: [50, 25, 10, 15],
-                        backgroundColor: ['#06b6d4', '#3b82f6', '#8b5cf6', '#10b981'],
-                        borderWidth: 0
+                        backgroundColor: ['#4f46e5', '#3b82f6', '#8b5cf6', '#10b981'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 }, boxWidth: 10 } }
+                        legend: { position: 'bottom', labels: { color: '#475569', font: { size: 10 }, boxWidth: 10 } }
                     }
                 }
             });
@@ -500,7 +487,7 @@
                 const maxBudget = cfg.budget_max_usd || 10;
                 document.getElementById('metric-spend').innerText = `$${spent.toFixed(4)}`;
                 document.getElementById('metric-budget').innerText = `/ $${maxBudget.toFixed(2)} cap`;
-                document.getElementById('budget-remaining').innerText = `$${Math.max(maxBudget - spent, 0).toFixed(4)} remaining`;
+                document.getElementById('budget-remaining').innerText = `$${Math.max(maxBudget - spent, 0).toFixed(4)}`;
                 
                 const pct = Math.min((spent / maxBudget) * 100, 100);
                 document.getElementById('budget-bar').style.width = `${pct}%`;
@@ -522,10 +509,10 @@
                 const pill = document.getElementById('circuit-pill');
                 const pText = document.getElementById('circuit-text');
                 if (tel.is_circuit_breaker_tripped) {
-                    pill.className = "flex items-center space-x-2 px-3 py-1.5 rounded-lg border border-rose-800 bg-rose-950/70 text-rose-400 text-xs font-bold mono glow-rose";
+                    pill.className = "flex items-center space-x-2 px-3 py-1.5 rounded-lg border border-rose-300 bg-rose-50 text-rose-800 text-xs font-bold mono";
                     pText.innerText = "CIRCUIT TRIPPED (BLOCKED)";
                 } else {
-                    pill.className = "flex items-center space-x-2 px-3 py-1.5 rounded-lg border border-emerald-800 bg-emerald-950/50 text-emerald-400 text-xs font-bold mono glow-emerald";
+                    pill.className = "flex items-center space-x-2 px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold mono";
                     pText.innerText = "CIRCUIT ARMED";
                 }
 
@@ -541,7 +528,7 @@
         function renderTable(requests) {
             const tbody = document.getElementById('feed-tbody');
             if (requests.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-500">No requests recorded yet. Fire a query through http://127.0.0.1:8765/v1</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400">No requests recorded yet. Fire a query through http://127.0.0.1:8765/v1</td></tr>`;
                 return;
             }
 
@@ -549,24 +536,24 @@
                 const isErr = r.status.includes('Blocked') || r.status.includes('Error') || r.status.includes('429') || r.status.includes('403');
                 const isCache = r.is_cached;
                 const statusBadge = isErr 
-                    ? `<span class="px-2 py-0.5 rounded bg-rose-950 border border-rose-800 text-rose-400 font-bold">${r.status}</span>`
+                    ? `<span class="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 font-bold">${r.status}</span>`
                     : isCache 
-                    ? `<span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-800 text-emerald-400 font-bold">CACHE HIT</span>`
-                    : `<span class="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-cyan-400">200 OK</span>`;
+                    ? `<span class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">CACHE HIT</span>`
+                    : `<span class="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold">200 OK</span>`;
 
                 const flagsBadge = r.security_flags && r.security_flags.length > 0
-                    ? r.security_flags.map(f => `<span class="px-1.5 py-0.5 rounded bg-amber-950 border border-amber-800 text-amber-300 text-[10px]">${f}</span>`).join(' ')
-                    : `<span class="text-slate-600">clean</span>`;
+                    ? r.security_flags.map(f => `<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[10px]">${f}</span>`).join(' ')
+                    : `<span class="text-slate-400">clean</span>`;
 
                 return `
-                    <tr class="hover:bg-white/[0.03] transition cursor-pointer" onclick="openModal(${idx})">
+                    <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="openModal(${idx})">
                         <td class="py-3 px-3">${statusBadge}</td>
-                        <td class="py-3 px-3 text-slate-300 font-bold">${r.model}</td>
-                        <td class="py-3 px-3 text-slate-400 max-w-xs truncate" title="${r.prompt}">${r.prompt}</td>
-                        <td class="py-3 px-3 text-slate-200 font-bold">$${r.cost_usd.toFixed(4)}</td>
-                        <td class="py-3 px-3 text-cyan-300">${r.latency_ms.toFixed(0)}ms</td>
+                        <td class="py-3 px-3 text-slate-800 font-bold">${r.model}</td>
+                        <td class="py-3 px-3 text-slate-600 max-w-xs truncate" title="${r.prompt}">${r.prompt}</td>
+                        <td class="py-3 px-3 text-slate-900 font-bold">$${r.cost_usd.toFixed(4)}</td>
+                        <td class="py-3 px-3 text-indigo-600 font-bold">${r.latency_ms.toFixed(0)}ms</td>
                         <td class="py-3 px-3">${flagsBadge}</td>
-                        <td class="py-3 px-3 text-right text-cyan-400 font-bold hover:underline">Inspect ↗</td>
+                        <td class="py-3 px-3 text-right text-indigo-600 font-bold hover:underline">Inspect ↗</td>
                     </tr>
                 `;
             }).join('');
@@ -591,13 +578,13 @@
             document.getElementById('modal-cost').innerText = `$${r.cost_usd.toFixed(5)}`;
             document.getElementById('modal-cache').innerText = r.is_cached ? 'YES (< 1ms)' : 'NO (Upstream call)';
             document.getElementById('modal-prompt').innerText = r.prompt;
-            document.getElementById('modal-status-badge').innerHTML = `<span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold">${r.status}</span>`;
+            document.getElementById('modal-status-badge').innerHTML = `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold">${r.status}</span>`;
             
             const fContainer = document.getElementById('modal-flags');
             if (r.security_flags && r.security_flags.length > 0) {
-                fContainer.innerHTML = r.security_flags.map(f => `<span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-800 text-amber-300 font-bold">${f}</span>`).join(' ');
+                fContainer.innerHTML = r.security_flags.map(f => `<span class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 font-bold">${f}</span>`).join(' ');
             } else {
-                fContainer.innerHTML = `<span class="text-emerald-400 font-bold">✓ CLEAN - Zero threat detected</span>`;
+                fContainer.innerHTML = `<span class="text-emerald-700 font-bold">✓ CLEAN - Zero threat detected</span>`;
             }
 
             document.getElementById('inspect-modal').classList.remove('hidden');
