@@ -6,8 +6,8 @@ We welcome community contributions from developers, researchers, and AI builders
 
 1. **Fork & Clone**:
    ```bash
-   git clone https://github.com/your-username/agentshield.git
-   cd agentshield
+   git clone https://github.com/somaliabdalla734-arch/Agentshield.git
+   cd Agentshield
    ```
 
 2. **Set up Virtual Environment**:
