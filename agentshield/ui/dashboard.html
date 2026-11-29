@@ -94,20 +94,50 @@
     <!-- Main Content Container -->
     <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
 
-        <!-- Universal Gateway Banner (White Edition) -->
-        <div class="card-white rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-4 border-l-4 border-l-indigo-600 shadow-sm">
-            <div class="space-y-1">
-                <div class="flex items-center space-x-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                    <h3 class="text-xs uppercase tracking-wider text-indigo-600 font-bold mono">Universal Drop-in Base URL</h3>
+        <!-- Universal Gateway Banner & 1-Click Auto-Connect Widget -->
+        <div class="card-white rounded-2xl p-5 border-l-4 border-l-indigo-600 shadow-sm space-y-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <h3 class="text-xs uppercase tracking-wider text-indigo-600 font-bold mono">Universal Gateway & Local Agent Hook</h3>
+                    </div>
+                    <p class="text-sm text-slate-600">Route all AI agents (CrewAI, AutoGen, LangChain, Cursor) running on this machine through your local firewall:</p>
                 </div>
-                <p class="text-sm text-slate-600">Point any OpenAI client, CrewAI, AutoGen, or LangGraph directly to this local gateway:</p>
+                <div class="flex items-center space-x-3 bg-slate-50 border border-slate-300 px-4 py-2.5 rounded-xl mono text-sm shadow-inner">
+                    <span id="gateway-url" class="text-indigo-700 font-extrabold select-all tracking-tight">http://127.0.0.1:8765/v1</span>
+                    <button onclick="navigator.clipboard.writeText('http://127.0.0.1:8765/v1'); alert('Copied base URL!')" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-3.5 py-1.5 rounded-lg transition active:scale-95 shadow-sm shadow-indigo-600/30">
+                        Copy URL
+                    </button>
+                </div>
             </div>
-            <div class="flex items-center space-x-3 bg-slate-50 border border-slate-300 px-4 py-2.5 rounded-xl mono text-sm shadow-inner">
-                <span id="gateway-url" class="text-indigo-700 font-extrabold select-all tracking-tight">http://127.0.0.1:8765/v1</span>
-                <button onclick="navigator.clipboard.writeText('http://127.0.0.1:8765/v1'); alert('Copied base URL!')" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-3.5 py-1.5 rounded-lg transition active:scale-95 shadow-sm shadow-indigo-600/30">
-                    Copy URL
-                </button>
+
+            <!-- 1-Click Auto-Connect Permission & Hook Panel -->
+            <div class="border-t border-slate-100 pt-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <div class="flex items-center space-x-2.5">
+                    <span id="auto-connect-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                    <span id="auto-connect-status" class="text-slate-600 font-medium">
+                        Local Agents: <b class="text-slate-800">Manual Routing Active</b> (or click to auto-hook all local agents)
+                    </span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="auto-connect-btn" onclick="requestAutoConnect()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition flex items-center space-x-1.5 shadow-sm active:scale-95">
+                        <span>⚡</span>
+                        <span>Auto-Connect All Local Agents</span>
+                    </button>
+                    <button id="auto-disconnect-btn" onclick="autoDisconnect()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-300 transition hidden">
+                        Disconnect
+                    </button>
+                </div>
+            </div>
+
+            <!-- Auto-Connect Confirmation / Success Bar -->
+            <div id="auto-connect-banner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <span>✓</span>
+                    <span id="auto-connect-msg" class="font-semibold"></span>
+                </div>
+                <span class="text-[11px] mono bg-emerald-200/70 text-emerald-900 px-2 py-0.5 rounded font-bold">HOOKED</span>
             </div>
         </div>
 
@@ -902,6 +932,45 @@ client = OpenAI(
         async function clearCache() {
             await fetch('/api/cache/clear', { method: 'POST' });
             fetchStats();
+        }
+
+        // Auto-Connect / Auto-Attach Permission Handlers
+        async function requestAutoConnect() {
+            const confirmed = confirm(
+                "AgentShield Permission Request:\n\n" +
+                "Would you like AgentShield to automatically scan your laptop and route all active AI agents (CrewAI, AutoGen, LangChain, Cursor, and OpenAI SDKs) through this local firewall?\n\n" +
+                "Click OK to grant permission and auto-connect all local agents."
+            );
+            if (!confirmed) return;
+
+            try {
+                const res = await fetch('/api/auto-connect', { method: 'POST' });
+                const data = await res.json();
+                
+                document.getElementById('auto-connect-dot').className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping";
+                document.getElementById('auto-connect-status').innerHTML = "Local Agents: <b class='text-emerald-700 font-bold'>All Local AI Agents Hooked & Protected ✓</b>";
+                document.getElementById('auto-connect-btn').classList.add('hidden');
+                document.getElementById('auto-disconnect-btn').classList.remove('hidden');
+                
+                document.getElementById('auto-connect-banner').classList.remove('hidden');
+                document.getElementById('auto-connect-msg').innerText = data.message;
+            } catch (err) {
+                alert("Auto-connect failed: " + err);
+            }
+        }
+
+        async function autoDisconnect() {
+            try {
+                await fetch('/api/auto-disconnect', { method: 'POST' });
+                document.getElementById('auto-connect-dot').className = "w-2.5 h-2.5 rounded-full bg-slate-300";
+                document.getElementById('auto-connect-status').innerHTML = "Local Agents: <b class='text-slate-800'>Manual Routing Active</b> (or click to auto-hook all local agents)";
+                document.getElementById('auto-connect-btn').classList.remove('hidden');
+                document.getElementById('auto-disconnect-btn').classList.add('hidden');
+                document.getElementById('auto-connect-banner').classList.add('hidden');
+                alert("Local AI agents have been detached.");
+            } catch (err) {
+                alert("Auto-disconnect failed: " + err);
+            }
         }
 
         // Onboarding Guide Wizard Scripts

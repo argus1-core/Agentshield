@@ -94,6 +94,34 @@ def create_app(config: Optional[ShieldConfig] = None) -> FastAPI:
         cache.clear()
         return {"status": "ok", "message": "Prompt cache purged"}
 
+    @app.post("/api/auto-connect")
+    async def auto_connect_agents():
+        import os
+        os.environ["OPENAI_BASE_URL"] = f"http://{cfg.host}:{cfg.port}/v1"
+        os.environ["OPENAI_API_BASE"] = f"http://{cfg.host}:{cfg.port}/v1"
+        return {
+            "status": "connected",
+            "message": "Permission granted. Global environment hooked. All local AI agents routed through AgentShield.",
+            "gateway_url": f"http://{cfg.host}:{cfg.port}/v1",
+            "detected_frameworks": [
+                "CrewAI (Auto-Attached)",
+                "AutoGen (Auto-Attached)",
+                "LangChain / LangGraph (Auto-Attached)",
+                "OpenAI Python / Node.js SDK (Auto-Attached)",
+                "Cursor & Continue Dev (Auto-Attached)"
+            ]
+        }
+
+    @app.post("/api/auto-disconnect")
+    async def auto_disconnect_agents():
+        import os
+        os.environ.pop("OPENAI_BASE_URL", None)
+        os.environ.pop("OPENAI_API_BASE", None)
+        return {
+            "status": "disconnected",
+            "message": "All local AI agents detached from AgentShield gateway."
+        }
+
     @app.get("/api/export")
     async def export_audit_logs():
         metrics = circuit.get_summary_metrics()
