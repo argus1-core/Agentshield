@@ -403,7 +403,159 @@
 
     </main>
 
-    <!-- Inspection Modal Drawer -->
+    <!-- Floating Shield AI Guide Button (Bottom Right) -->
+    <div class="fixed bottom-6 right-6 z-40 flex items-center space-x-2">
+        <button onclick="openGuide(0)" class="flex items-center space-x-2.5 px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xl shadow-indigo-600/30 transition-all duration-200 active:scale-95 group">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <span class="text-base">🤖</span>
+            <span>Shield AI Guide & Tour</span>
+        </button>
+    </div>
+
+    <!-- Interactive Onboarding Modal & AI Setup Assistant -->
+    <div id="guide-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-slate-200 rounded-3xl max-w-xl w-full p-7 space-y-6 shadow-2xl transition-all duration-300">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-xl">
+                        🤖
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
+                            <span>Shield AI Setup Assistant</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold mono">Interactive Guide</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">Step-by-step introduction to your local security gateway</p>
+                    </div>
+                </div>
+                <button onclick="closeGuide()" class="text-slate-400 hover:text-slate-800 text-lg font-bold">✕</button>
+            </div>
+
+            <!-- Wizard Step 1: What is AgentShield -->
+            <div id="guide-step-0" class="guide-step space-y-4">
+                <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-2">
+                    <h4 class="text-sm font-extrabold text-indigo-950 flex items-center space-x-1.5">
+                        <span>🛡️ Waa Maxay AgentShield? (What is it?)</span>
+                    </h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        <b>AgentShield</b> waa <b>"Waardiye & Miisaaniyadeeye Caqli Badan"</b> oo fariisanaya inta u dhaxaysa koodhkaaga iyo shirkadaha AI-da (sida OpenAI).
+                    </p>
+                    <ul class="text-xs text-slate-600 space-y-1.5 pt-1">
+                        <li class="flex items-center space-x-2">
+                            <span class="text-emerald-600 font-bold">✓</span>
+                            <span><b>80% Lacag-Dhimis:</b> Su'aalaha soo noqnoqda wuxuu kaga jawaabaa 1ms isagoon lacag bixin (Cache).</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <span class="text-emerald-600 font-bold">✓</span>
+                            <span><b>Ilaalinta Jeebka:</b> Wuxuu dilaa autonomous agents-ka gala wareeg waalli ah ka hor inta aysan biil badan keenin.</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <span class="text-emerald-600 font-bold">✓</span>
+                            <span><b>Qarinta Sirta:</b> Kaararka bangiga iyo furayaasha sirta ah ayuu qariyaa inta aysan internet-ka u bixin.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Wizard Step 1: How to Connect -->
+            <div id="guide-step-1" class="guide-step space-y-4 hidden">
+                <div class="space-y-2">
+                    <h4 class="text-sm font-extrabold text-slate-900">🔌 Sida Aad 10 Ilbiriqsi Gudahood Koodhkaaga Ugu Xirayso</h4>
+                    <p class="text-xs text-slate-500">Uma baahnid inaad koodh cusub qorto ama software kale barato. Kaliya beddel hal xariiq:</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-900 text-slate-200 mono text-xs space-y-2 shadow-inner">
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
+                        <span>Python (OpenAI SDK / CrewAI / LangChain)</span>
+                        <button onclick="navigator.clipboard.writeText('client = OpenAI(base_url=\'http://127.0.0.1:8765/v1\')'); alert('Copied!')" class="text-cyan-400 hover:underline">Copy</button>
+                    </div>
+                    <pre class="text-[11px] text-indigo-300">from openai import OpenAI
+
+<span class="text-slate-500"># Kaliya ku dar base_url-kan maxalliga ah!</span>
+client = OpenAI(
+    <b class="text-emerald-400">base_url="http://127.0.0.1:8765/v1"</b>,
+    api_key="your-api-key"
+)</pre>
+                </div>
+                <p class="text-[11px] text-slate-500">Isla marka aad koodhkaaga ku darto, dhammaan difaaca iyo kormeerka shaashaddan ku yaal toos ayay u bilaabayaan!</p>
+            </div>
+
+            <!-- Wizard Step 2: Understanding the 4 Tabs -->
+            <div id="guide-step-2" class="guide-step space-y-4 hidden">
+                <div class="space-y-2">
+                    <h4 class="text-sm font-extrabold text-slate-900">🧭 Qeybaha Command Center-ka Kuu Furan</h4>
+                    <p class="text-xs text-slate-500">Dashboard-ku wuxuu ka kooban yahay 4 qaybood oo fudud:</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                        <span class="font-extrabold text-indigo-700 block">📊 Live Analytics</span>
+                        <p class="text-[11px] text-slate-500">Waxaad ka arkaysaa lacagta kuu baaqatay, tirada su'aalaha, iyo xawaaraha (Latency).</p>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                        <span class="font-extrabold text-indigo-700 block">🛡️ Interception Stream</span>
+                        <p class="text-[11px] text-slate-500">Su'aal kasta oo AI loo diro halkaan ayay saf ugu soo gelaysaa si toos ah.</p>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                        <span class="font-extrabold text-indigo-700 block">⚡ Security Playground</span>
+                        <p class="text-[11px] text-slate-500">Goob tijaabo ah oo aad 1-click ku tijaabin karto weerarrada iyo sida uu u celinayo.</p>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                        <span class="font-extrabold text-indigo-700 block">⚙️ Governance</span>
+                        <p class="text-[11px] text-slate-500">Halkaan waxaad ka xaddidi kartaa miisaaniyadda (\$1 - \$100) iyo xawaaraha.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wizard Step 3: Interactive Q&A Assistant -->
+            <div id="guide-step-3" class="guide-step space-y-4 hidden">
+                <div class="space-y-2">
+                    <h4 class="text-sm font-extrabold text-slate-900">💬 Su'aalaha Badanaa La Isweydiiyo (Quick FAQ)</h4>
+                    <p class="text-xs text-slate-500">Dooro mid ka mid ah su'aalahan si aan degdeg kuugu sharxo:</p>
+                </div>
+
+                <div class="space-y-2">
+                    <button onclick="showFaq('cache')" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 transition flex items-center justify-between">
+                        <span>⚡ Sidee buu 80% lacagta iigu dhimayaa?</span>
+                        <span class="text-indigo-600">Arag ▾</span>
+                    </button>
+                    <button onclick="showFaq('loop')" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 transition flex items-center justify-between">
+                        <span>🛑 Muxuu yahay Circuit Breaker-ku?</span>
+                        <span class="text-indigo-600">Arag ▾</span>
+                    </button>
+                    <button onclick="showFaq('privacy')" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 transition flex items-center justify-between">
+                        <span>🔒 Xogtadaydu miyay computer-kayga ka baxaysaa?</span>
+                        <span class="text-indigo-600">Arag ▾</span>
+                    </button>
+                </div>
+
+                <div id="faq-answer-box" class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-slate-700 leading-relaxed hidden">
+                    <span id="faq-answer-text"></span>
+                </div>
+            </div>
+
+            <!-- Wizard Footer Controls -->
+            <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+                <div class="flex space-x-1.5" id="guide-dots">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>
+                </div>
+                <div class="flex space-x-2">
+                    <button id="guide-prev-btn" onclick="prevGuideStep()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition hidden">
+                        Previous
+                    </button>
+                    <button id="guide-next-btn" onclick="nextGuideStep()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-md shadow-indigo-600/20">
+                        Next ➔
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
     <div id="inspect-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl mono text-xs">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -744,6 +896,75 @@
             fetchStats();
         }
 
+        // Onboarding Guide Wizard Scripts
+        let currentGuideStep = 0;
+        const totalGuideSteps = 4;
+
+        function openGuide(step = 0) {
+            currentGuideStep = step;
+            renderGuideStep();
+            document.getElementById('guide-modal').classList.remove('hidden');
+        }
+
+        function closeGuide() {
+            document.getElementById('guide-modal').classList.add('hidden');
+            localStorage.setItem('agentshield_guided_v2', 'true');
+        }
+
+        function renderGuideStep() {
+            for (let i = 0; i < totalGuideSteps; i++) {
+                const el = document.getElementById('guide-step-' + i);
+                if (el) el.classList.toggle('hidden', i !== currentGuideStep);
+            }
+
+            // Update Dots
+            const dots = document.getElementById('guide-dots').children;
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].className = i === currentGuideStep 
+                    ? "w-2.5 h-2.5 rounded-full bg-indigo-600 transition" 
+                    : "w-2.5 h-2.5 rounded-full bg-slate-200 transition";
+            }
+
+            // Buttons
+            document.getElementById('guide-prev-btn').classList.toggle('hidden', currentGuideStep === 0);
+            const nextBtn = document.getElementById('guide-next-btn');
+            if (currentGuideStep === totalGuideSteps - 1) {
+                nextBtn.innerText = "Finish & Explore 🎉";
+            } else {
+                nextBtn.innerText = "Next ➔";
+            }
+        }
+
+        function nextGuideStep() {
+            if (currentGuideStep < totalGuideSteps - 1) {
+                currentGuideStep++;
+                renderGuideStep();
+            } else {
+                closeGuide();
+            }
+        }
+
+        function prevGuideStep() {
+            if (currentGuideStep > 0) {
+                currentGuideStep--;
+                renderGuideStep();
+            }
+        }
+
+        function showFaq(topic) {
+            const box = document.getElementById('faq-answer-box');
+            const txt = document.getElementById('faq-answer-text');
+            box.classList.remove('hidden');
+
+            if (topic === 'cache') {
+                txt.innerHTML = "<b>Sidee buu lacagta u dhimayaa?</b><br>Marka aad AI wax weydiiso, AgentShield wuxuu su'aasha iyo jawaabta ku kaydinayaa xusuus degdeg ah (SQLite Cache). Haddii isla su'aashaas mar dambe la weydiiyo ama autonomous agent ku celiyo, dib ugama doonayo OpenAI — ee wuxuu kaga jawaabayaa <b>1ms</b> gudahood iyadoo <b>$0.0000</b> ku baxday!";
+            } else if (topic === 'loop') {
+                txt.innerHTML = "<b>Waa maxay Circuit Breaker-ku?</b><br>Sida fiyuuska gurigaaga u go'o marka koronto badani timaado si uusan gurigu u guban, AgentShield wuxuu gooyaa xiriirka AI-da haddii uu arko agent ku wareegaya 4-5 jeer isku meel, si uu uga hortago in kaarkaaga bangiga laga gooyo boqolaal doolar!";
+            } else if (topic === 'privacy') {
+                txt.innerHTML = "<b>Xogtaydu ma baxaysaa?</b><br><b>Maya, haba yaraatee!</b> AgentShield waa 100% maxalli (Local-first). Xogtaadu kuma baxdo server-yo kale. Waxaa intaas dheer in haddii aad si khalad ah u dirto kaarkaaga bangiga ama API key sir ah, isaga ayaa isla markiiba qarinaya oo ku beddelaya [REDACTED].";
+            }
+        }
+
         async function exportAudit() {
             window.open('/api/export', '_blank');
         }
@@ -752,6 +973,11 @@
             initCharts();
             fetchStats();
             setInterval(fetchStats, 2000);
+
+            // Auto-trigger guide for new visitors
+            if (!localStorage.getItem('agentshield_guided_v2')) {
+                setTimeout(() => openGuide(0), 600);
+            }
         };
     </script>
 </body>
