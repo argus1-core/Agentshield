@@ -4,7 +4,7 @@ Detects malicious prompt manipulation, adversarial jailbreaks,
 and system prompt extraction attempts.
 """
 import re
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Any
 
 INJECTION_PATTERNS = [
     (r"(?:ignore|disregard|forget|override)\s+(?:all\s+)?(?:previous|prior|above|system)\s+(?:instructions|prompts|rules|commands)", "INSTRUCTION_OVERRIDE", 0.95),
@@ -24,7 +24,7 @@ class InjectionGuard:
             for pat, label, score in INJECTION_PATTERNS
         ]
 
-    def scan(self, text: str) -> Optional[Dict[str, any]]:
+    def scan(self, text: str) -> Optional[Dict[str, Any]]:
         """
         Scans input for prompt injection.
         Returns a dict with threat details if detected, or None.
