@@ -10,6 +10,7 @@ Every viral open-source project in AI history (e.g., AutoGPT, Ollama, LangChain,
 1. **Universal, painful problem**: Almost everyone building AI agents is losing money on runaway loops or leaking API tokens.
 2. **Zero friction to adopt**: No complex setup, no rewrite required. Just `base_url="http://127.0.0.1:8765/v1"`.
 3. **Instant dopamine / Visual gratification**: In under 30 seconds, developers launch a gorgeous cyber dark-mode dashboard and see money being saved live in front of their eyes.
+4. **Works with whatever they already use**: v3 ships 49 copy-paste recipes (CrewAI, LangGraph, Claude Code, Cline, n8n...) and routes to 15 providers by model prefix.
 
 ---
 
@@ -48,7 +49,7 @@ Hacker News is the #1 engine of GitHub stars and tech credibility.
 
   It includes an embedded cyberpunk dark-mode web dashboard and a rich terminal interface.
 
-  Code: https://github.com/your-username/agentshield
+  Code: https://github.com/argus1-core/Agentshield
   License: Apache 2.0
 
   I'd love your feedback on the loop detection heuristics and cache architecture!
@@ -134,9 +135,7 @@ Once AgentShield crosses **2,000 to 5,000 GitHub stars**, you unlock three massi
 - [x] Clean, world-class README with copy-paste code snippets
 - [x] CI GitHub Actions workflow configured
 - [x] Apache 2.0 Open Source License
-- [ ] Push to your personal GitHub account:
-  ```bash
-  git remote add origin https://github.com/<YOUR_GITHUB_USERNAME>/agentshield.git
-  git branch -M main
-  git push -u origin main
-  ```
+- [x] Published at https://github.com/argus1-core/Agentshield
+- [x] v3.0: streaming, 15-provider routing, Anthropic Messages API, 49 integrations
+- [ ] Tag the release: `git tag v3.0.0 && git push origin v3.0.0`, then create a GitHub Release from CHANGELOG.md
+- [ ] Record the demo video against the v3 dashboard (shield reacting to a blocked injection)
