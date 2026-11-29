@@ -6,7 +6,7 @@ We welcome community contributions from developers, researchers, and AI builders
 
 1. **Fork & Clone**:
    ```bash
-   git clone https://github.com/somaliabdalla734-arch/Agentshield.git
+   git clone https://github.com/argus1-core/Agentshield.git
    cd Agentshield
    ```
 

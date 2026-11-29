@@ -63,7 +63,7 @@ If you have built agents with **CrewAI, AutoGen, LangGraph, or raw LLM loops**, 
 
 ```bash
 # Clone the repository
-git clone https://github.com/somaliabdalla734-arch/Agentshield.git
+git clone https://github.com/argus1-core/Agentshield.git
 cd Agentshield
 
 # Install dependencies
