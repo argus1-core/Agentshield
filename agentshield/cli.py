@@ -13,8 +13,18 @@ from rich.table import Table
 from rich.text import Text
 from rich import box
 
+from agentshield import __version__
 from agentshield.config import ShieldConfig
 from agentshield.proxy.server import create_app
+
+
+def _force_utf8_console() -> None:
+    """Windows consoles default to cp1252 and crash on the banner's symbols."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
 
 console = Console()
 
@@ -24,11 +34,11 @@ BANNER = """
  / /| |/ __ `/ _ \/ __ \/ __/\__ \/ __ \/ / _ \/ / __  / 
 / ___ / /_/ /  __/ / / / /_ ___/ / / / / /  __/ / /_/ /  
 /_/  |_\__, /\___/_/ /_/\__//____/_/ /_/_/\___/_/\__,_/   
-      /____/   [bold cyan]The Open-Source AI Agent Observability Firewall[/bold cyan]
+      /____/   [bold cyan]AI Agent Gateway & Firewall - v{version}[/bold cyan]
 """
 
 def print_banner():
-    console.print(BANNER, style="cyan bold")
+    console.print(BANNER.replace("{version}", __version__), style="cyan bold")
     console.print(
         "[dim]⚡ Zero-Latency Prompt Cache • Runaway Loop Breaker • PII & Jailbreak Guard[/dim]\n"
     )
@@ -40,6 +50,7 @@ def cmd_start(args):
         port=args.port,
         upstream_url=args.upstream,
         max_budget_usd=args.budget,
+        max_requests_per_minute=args.rpm,
         enable_cache=not args.no_cache,
         enable_pii_redaction=not args.no_pii,
         enable_injection_guard=not args.no_guard
@@ -52,7 +63,9 @@ def cmd_start(args):
     table.add_row("Proxy Endpoint", f"http://{cfg.host}:{cfg.port}/v1")
     table.add_row("Web Dashboard", f"http://{cfg.host}:{cfg.port}/dashboard")
     table.add_row("Upstream Provider", cfg.upstream_url)
+    table.add_row("Anthropic Endpoint", f"http://{cfg.host}:{cfg.port}  (set ANTHROPIC_BASE_URL)")
     table.add_row("Session Budget", f"${cfg.max_budget_usd:.2f}")
+    table.add_row("Rate Limit", f"{cfg.max_requests_per_minute} req/min")
     table.add_row("Prompt Cache", "ENABLED (SQLite)" if cfg.enable_cache else "DISABLED")
     table.add_row("PII Redaction", "ACTIVE" if cfg.enable_pii_redaction else "DISABLED")
     table.add_row("Injection Guard", "ACTIVE" if cfg.enable_injection_guard else "DISABLED")
@@ -104,6 +117,47 @@ def cmd_stats(args):
 
     console.print(table)
 
+def cmd_providers(args):
+    from agentshield.providers import provider_status
+    print_banner()
+    table = Table(title="Provider routing (prefix the model name)", box=box.ROUNDED, border_style="cyan")
+    table.add_column("Prefix", style="bold white")
+    table.add_column("Provider")
+    table.add_column("Base URL", style="dim")
+    table.add_column("Credentials")
+    for p in provider_status():
+        if p["local"]:
+            cred = "[cyan]local (no key)[/cyan]"
+        elif p["configured"]:
+            cred = f"[green]{p['key_env']} set[/green]"
+        else:
+            cred = f"[yellow]set {p['key_env']}[/yellow]"
+        table.add_row(p["prefix"], p["label"], p["base_url"], cred)
+    console.print(table)
+    console.print('[dim]Example: model="groq/llama-3.3-70b-versatile". Unprefixed models use --upstream.[/dim]')
+
+
+def cmd_integrations(args):
+    from agentshield.integrations import CATEGORIES, INTEGRATIONS, render
+    gateway = f"http://{args.host}:{args.port}/v1"
+    if args.name:
+        match = [i for i in INTEGRATIONS if i["id"] == args.name.lower() or i["name"].lower() == args.name.lower()]
+        if not match:
+            console.print(f"[red]Unknown integration '{args.name}'.[/red] Run [bold]agentshield integrations[/bold] to list them.")
+            sys.exit(1)
+        item = render(match[0], gateway)
+        console.print(Panel(item["code"], title=item["name"], subtitle=item["lang"], border_style="cyan"))
+        console.print(f"[dim]{item['desc']}[/dim]")
+        return
+    print_banner()
+    for cat_id, label in CATEGORIES:
+        items = [i for i in INTEGRATIONS if i["category"] == cat_id]
+        console.print(f"[bold cyan]{label}[/bold cyan] [dim]({len(items)})[/dim]")
+        console.print("  " + ", ".join(f"{i['name']} [dim]({i['id']})[/dim]" for i in items))
+        console.print()
+    console.print(f"[dim]{len(INTEGRATIONS)} integrations. Show a snippet: [bold]agentshield integrations crewai[/bold][/dim]")
+
+
 def cmd_demo(args):
     print_banner()
     console.print("[bold yellow]🚀 Running AgentShield Self-Contained Diagnostics & Verification Suite...[/bold yellow]\n")
@@ -151,6 +205,7 @@ def cmd_demo(args):
     console.print("[bold green]✓ All AgentShield core modules verified and 100% operational![/bold green]")
 
 def main():
+    _force_utf8_console()
     parser = argparse.ArgumentParser(description="AgentShield: AI Agent Gateway & Firewall")
     subparsers = parser.add_subparsers(dest="command")
 
@@ -163,6 +218,16 @@ def main():
     p_start.add_argument("--no-cache", action="store_true", help="Disable prompt cache")
     p_start.add_argument("--no-pii", action="store_true", help="Disable PII scrubbing")
     p_start.add_argument("--no-guard", action="store_true", help="Disable injection firewall")
+    p_start.add_argument("--rpm", type=int, default=60, help="Max requests per minute (default: 60)")
+
+    # providers
+    subparsers.add_parser("providers", help="List routable providers and which API keys are configured")
+
+    # integrations
+    p_int = subparsers.add_parser("integrations", help="List framework integrations or print a setup snippet")
+    p_int.add_argument("name", nargs="?", help="Integration id, e.g. crewai, claude-code, langgraph")
+    p_int.add_argument("--host", default="127.0.0.1")
+    p_int.add_argument("--port", type=int, default=8765)
 
     # stats
     p_stats = subparsers.add_parser("stats", help="View live telemetry, costs and cache metrics")
@@ -182,6 +247,10 @@ def main():
         cmd_start(args)
     elif args.command == "stats":
         cmd_stats(args)
+    elif args.command == "providers":
+        cmd_providers(args)
+    elif args.command == "integrations":
+        cmd_integrations(args)
     elif args.command == "demo":
         cmd_demo(args)
 
