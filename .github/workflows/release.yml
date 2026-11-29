@@ -1,0 +1,118 @@
+name: Release
+
+# Builds the standalone apps and Python packages, then publishes a GitHub Release.
+# Trigger: push a tag like v3.0.0  (git tag v3.0.0 && git push origin v3.0.0)
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -e . pytest
+          python -m pytest -q
+
+  apps:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset: AgentShield-Windows-x64.zip
+          - os: macos-latest
+            asset: AgentShield-macOS-arm64.zip
+          - os: ubuntu-latest
+            asset: AgentShield-Linux-x64.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build standalone app
+        run: |
+          python -m pip install --upgrade pip
+          pip install . "pyinstaller>=6.10"
+          pyinstaller packaging/agentshield.spec --noconfirm
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item dist/AgentShield.exe release/
+          Copy-Item packaging/README-app.txt release/README.txt
+          Compress-Archive -Path release/* -DestinationPath ${{ matrix.asset }}
+      - name: Package (macOS / Linux)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p release
+          cp dist/AgentShield release/
+          chmod +x release/AgentShield
+          cp packaging/README-app.txt release/README.txt
+          if [ "${{ runner.os }}" = "macOS" ]; then (cd release && zip -r ../${{ matrix.asset }} .); else tar -czf ${{ matrix.asset }} -C release .; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+
+  python-package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install --upgrade pip build
+          python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: dist/*
+
+  publish:
+    needs: [apps, python-package]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Release notes from CHANGELOG
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
+          {
+            echo "## Download"
+            echo ""
+            echo "| Platform | File |"
+            echo "| :-- | :-- |"
+            echo "| Windows 10/11 | **AgentShield-Windows-x64.zip** → unzip → double-click \`AgentShield.exe\` |"
+            echo "| macOS (Apple Silicon) | **AgentShield-macOS-arm64.zip** → unzip → right-click \`AgentShield\` → Open |"
+            echo "| Linux x64 | **AgentShield-Linux-x64.tar.gz** → extract → \`./AgentShield\` |"
+            echo "| Python | \`pip install agentshield-*.whl\` → \`agentshield app\` |"
+            echo ""
+            echo "The dashboard opens as its own app window. In Chrome/Edge you can also click **Install app** to pin it like a native app."
+            echo ""
+            cat notes.md
+          } > body.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: AgentShield ${{ github.ref_name }}
+          body_path: body.md
+          files: artifacts/*

@@ -3,6 +3,10 @@
 ## 3.0.0
 
 ### Added
+- **Downloadable apps**: standalone Windows, macOS and Linux executables built by a release workflow on every `v*` tag, plus wheel and sdist, published to GitHub Releases.
+- **Installable web app (PWA)**: web manifest, service worker and icons; an *Install app* button in the dashboard pins AgentShield like a native app.
+- **New logo** (SVG) with generated PNG / ICO icons and a GitHub social preview image (`scripts/make_icons.py`).
+- `agentshield app` / `agentshield-app`: start the gateway and open the dashboard in an app window; reuses a running instance and picks a free port if needed.
 - **Streaming** for `/v1/chat/completions`, `/v1/completions` and `/v1/messages`: Server-Sent Events are relayed chunk by chunk, and token usage is recovered from the stream for cost tracking.
 - **Multi-provider routing** by model prefix (`groq/…`, `gemini/…`, `deepseek/…`, `ollama/…`, 15 providers). Prefixed providers use their own env key; base URLs can be overridden with `AGENTSHIELD_<NAME>_URL`.
 - **Anthropic Messages API** at `/v1/messages` (+ `/v1/messages/count_tokens`) for Claude Code, the Claude Agent SDK and the Anthropic SDKs, with Anthropic-shaped error responses.
