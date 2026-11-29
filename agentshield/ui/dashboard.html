@@ -6,6 +6,7 @@
     <title>AgentShield 2.0 | Enterprise AI Gateway & Firewall</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
@@ -63,6 +64,10 @@
                 </button>
                 <button onclick="clearCache()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold transition active:scale-95">
                     Purge Cache
+                </button>
+                <button id="sound-btn" onclick="toggleAudio()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-300 transition flex items-center space-x-1 active:scale-95">
+                    <span id="sound-icon">🔊</span>
+                    <span id="sound-text">Audio: ON</span>
                 </button>
                 <button onclick="exportAudit()" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold transition flex items-center space-x-1.5">
                     <span>Export Audit</span>
@@ -193,6 +198,57 @@
 
         <!-- TAB 1: Live Analytics & Telemetry -->
         <div id="tab-analytics" class="space-y-6">
+
+            <!-- 3D Interactive Holographic Aegis Shield Centerpiece -->
+            <div class="card-white rounded-3xl p-6 border border-slate-200 shadow-lg relative overflow-hidden bg-gradient-to-br from-white via-slate-50/60 to-indigo-50/30">
+                <!-- Top Controls in 3D Card -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 relative z-10">
+                    <div class="flex items-center space-x-3">
+                        <span class="w-9 h-9 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-md shadow-indigo-600/25">
+                            🛡️
+                        </span>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <h3 class="text-sm font-extrabold text-slate-900 tracking-tight">Interactive 3D Aegis Security Core</h3>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold mono">360° WEBGL</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Click & drag to rotate in full 3D space • Mouse-wheel to zoom • Real-time attack reactor</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span id="shield-core-state" class="text-xs px-3 py-1 rounded-full font-bold mono bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            CORE STATE: STEADY DEFENSE
+                        </span>
+                        <button onclick="pulse3DShield('shockwave')" class="text-xs px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold transition active:scale-95">
+                            Test 3D Shockwave
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3D Canvas Container -->
+                <div class="relative w-full h-80 sm:h-96 rounded-2xl my-3 flex items-center justify-center overflow-hidden bg-gradient-to-b from-slate-900 via-slate-950 to-indigo-950 shadow-inner">
+                    <div id="threejs-canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+                    <!-- Floating HUD Overlays on 3D Space -->
+                    <div class="absolute top-4 left-4 pointer-events-none space-y-1.5 mono text-[11px] text-cyan-300 bg-black/40 backdrop-blur-md px-3 py-2 rounded-xl border border-cyan-500/20">
+                        <div>POLYGONS: <span class="text-white font-bold">12,480 TRIS</span></div>
+                        <div>STATUS: <span class="text-emerald-400 font-bold" id="hud-status">SHIELD ACTIVE (100%)</span></div>
+                        <div>AUDIO ENGINE: <span class="text-cyan-400 font-bold" id="hud-audio">SPATIAL ON</span></div>
+                    </div>
+
+                    <div class="absolute bottom-4 right-4 pointer-events-none mono text-[10px] text-slate-400 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10">
+                        <span>Hold Left Click + Drag to Rotate 360°</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+                    <span class="flex items-center space-x-1.5 font-medium">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span>
+                        <span>Realistic WebGL geometry responding dynamically to prompt traffic & threat triggers</span>
+                    </span>
+                    <span class="font-mono text-[11px] text-slate-400">Powered by Three.js & Web Audio API</span>
+                </div>
+            </div>
             <!-- 4 Clean Light KPI Cards -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
                 <!-- Spend & Budget Card -->
@@ -751,6 +807,8 @@ client = OpenAI(
                 const cache = data.cache || {};
                 const cfg = data.config || {};
 
+                allRequests = tel.recent_requests || [];
+
                 const spent = tel.total_spent_usd || 0;
                 const maxBudget = cfg.budget_max_usd || 10;
                 document.getElementById('metric-spend').innerText = `$${spent.toFixed(4)}`;
@@ -897,6 +955,7 @@ client = OpenAI(
         }
 
         async function triggerSim(type) {
+            pulse3DShield(type);
             const res = await fetch('/api/simulate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -997,6 +1056,9 @@ client = OpenAI(
                 const res = await fetch('/api/auto-connect', { method: 'POST' });
                 const data = await res.json();
                 
+                playShieldSound('connect');
+                pulse3DShield('cache');
+
                 document.getElementById('auto-connect-dot').className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping";
                 document.getElementById('auto-connect-status').innerHTML = "Local Agents: <b class='text-emerald-700 font-bold'>All Local AI Agents Hooked & Protected ✓</b>";
                 document.getElementById('auto-connect-btn').classList.add('hidden');
@@ -1012,6 +1074,8 @@ client = OpenAI(
         async function autoDisconnect() {
             try {
                 await fetch('/api/auto-disconnect', { method: 'POST' });
+                playShieldSound('loop');
+                pulse3DShield('loop');
                 document.getElementById('auto-connect-dot').className = "w-2.5 h-2.5 rounded-full bg-slate-300";
                 document.getElementById('auto-connect-status').innerHTML = "Local Agents: <b class='text-slate-800'>Manual Routing Active</b> (or click to auto-hook all local agents)";
                 document.getElementById('auto-connect-btn').classList.remove('hidden');
@@ -1156,9 +1220,456 @@ client = OpenAI(
             window.open('/api/export', '_blank');
         }
 
+        // ==========================================
+        // 🔊 NATIVE WEB AUDIO API SYNTHESIZER ENGINE
+        // ==========================================
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const soundIcon = document.getElementById('sound-icon');
+            const soundText = document.getElementById('sound-text');
+            const hudAudio = document.getElementById('hud-audio');
+            
+            if (audioEnabled) {
+                soundIcon.innerText = "🔊";
+                soundText.innerText = "Audio: ON";
+                if (hudAudio) hudAudio.innerText = "SPATIAL ON";
+                playShieldSound('connect');
+            } else {
+                soundIcon.innerText = "🔇";
+                soundText.innerText = "Audio: OFF";
+                if (hudAudio) hudAudio.innerText = "MUTED";
+            }
+        }
+
+        function playShieldSound(type) {
+            if (!audioEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+
+                const now = ctx.currentTime;
+                const masterGain = ctx.createGain();
+                masterGain.connect(ctx.destination);
+
+                if (type === 'shockwave' || type === 'injection') {
+                    // Heavy Sci-Fi Deflection: sub-bass pulse + metallic laser sweep
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(460, now);
+                    osc.frequency.exponentialRampToValueAtTime(80, now + 0.45);
+                    gain.gain.setValueAtTime(0.28, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.connect(gain);
+                    gain.connect(masterGain);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+
+                    const sub = ctx.createOscillator();
+                    const subGain = ctx.createGain();
+                    sub.type = 'sine';
+                    sub.frequency.setValueAtTime(150, now);
+                    sub.frequency.exponentialRampToValueAtTime(32, now + 0.5);
+                    subGain.gain.setValueAtTime(0.4, now);
+                    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                    sub.connect(subGain);
+                    subGain.connect(masterGain);
+                    sub.start(now);
+                    sub.stop(now + 0.5);
+                } else if (type === 'cache') {
+                    // Crystalline chime for zero-latency retrieval
+                    const freqs = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    freqs.forEach((f, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(f, now + i * 0.045);
+                        gain.gain.setValueAtTime(0.12, now + i * 0.045);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.28);
+                        osc.connect(gain);
+                        gain.connect(masterGain);
+                        osc.start(now + i * 0.045);
+                        osc.stop(now + i * 0.045 + 0.28);
+                    });
+                } else if (type === 'pii') {
+                    // Cybernetic sanitizer chirp / digital filter sweep
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(580, now);
+                    osc.frequency.linearRampToValueAtTime(1200, now + 0.15);
+                    osc.frequency.linearRampToValueAtTime(750, now + 0.3);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.connect(gain);
+                    gain.connect(masterGain);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'loop') {
+                    // Dual urgent alert buzzer
+                    [0, 0.14].forEach(delay => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(880, now + delay);
+                        gain.gain.setValueAtTime(0.14, now + delay);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.11);
+                        osc.connect(gain);
+                        gain.connect(masterGain);
+                        osc.start(now + delay);
+                        osc.stop(now + delay + 0.11);
+                    });
+                } else if (type === 'connect') {
+                    // Uplifting ascending system initialization tone
+                    [261.63, 329.63, 392.00, 523.25].forEach((f, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(f, now + i * 0.055);
+                        gain.gain.setValueAtTime(0.12, now + i * 0.055);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.22);
+                        osc.connect(gain);
+                        gain.connect(masterGain);
+                        osc.start(now + i * 0.055);
+                        osc.stop(now + i * 0.055 + 0.22);
+                    });
+                }
+            } catch (e) {
+                console.warn('Web Audio synthesis error:', e);
+            }
+        }
+
+        // ==========================================
+        // 🛡️ 3D INTERACTIVE WEBGL AEGIS CORE (THREE.JS)
+        // ==========================================
+        let threeScene, threeCamera, threeRenderer;
+        let shieldGroup, coreMesh, shellMesh, ring1Mesh, ring2Mesh, shockMesh, particleSystem;
+        let coreMat, shellMat, shockMat;
+        let isDragging = false;
+        let prevMousePos = { x: 0, y: 0 };
+        let targetRotX = 0;
+        let targetRotY = 0;
+        let rotSpeedMultiplier = 1;
+        let shockwaveActive = false;
+        let shockwaveScale = 0.1;
+        let shockwaveOpacity = 0;
+        let pulseTimer = null;
+
+        function init3DShield() {
+            const container = document.getElementById('threejs-canvas-container');
+            if (!container || typeof THREE === 'undefined') return;
+
+            const width = container.clientWidth || 800;
+            const height = container.clientHeight || 360;
+
+            threeScene = new THREE.Scene();
+            threeCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+            threeCamera.position.set(0, 0, 5.2);
+
+            threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            threeRenderer.setSize(width, height);
+            threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            threeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+            container.innerHTML = '';
+            container.appendChild(threeRenderer.domElement);
+
+            // Illumination
+            const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+            threeScene.add(ambient);
+
+            const light1 = new THREE.PointLight(0x6366f1, 2.8, 25);
+            light1.position.set(5, 5, 5);
+            threeScene.add(light1);
+
+            const light2 = new THREE.PointLight(0x06b6d4, 2.2, 25);
+            light2.position.set(-5, -4, 4);
+            threeScene.add(light2);
+
+            // Shield Root Group
+            shieldGroup = new THREE.Group();
+            threeScene.add(shieldGroup);
+
+            // 1. Crystalline Core
+            const coreGeo = new THREE.IcosahedronGeometry(0.85, 2);
+            coreMat = new THREE.MeshPhongMaterial({
+                color: 0x4f46e5,
+                emissive: 0x1e1b4b,
+                wireframe: false,
+                flatShading: true,
+                shininess: 90
+            });
+            coreMesh = new THREE.Mesh(coreGeo, coreMat);
+            shieldGroup.add(coreMesh);
+
+            // 2. Outer Holographic Defense Lattice
+            const shellGeo = new THREE.IcosahedronGeometry(1.35, 1);
+            shellMat = new THREE.MeshBasicMaterial({
+                color: 0x6366f1,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.5
+            });
+            shellMesh = new THREE.Mesh(shellGeo, shellMat);
+            shieldGroup.add(shellMesh);
+
+            // 3. Inner Glowing Energy Wireframe
+            const innerWireGeo = new THREE.IcosahedronGeometry(0.88, 2);
+            const innerWireMat = new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.35
+            });
+            const innerWireMesh = new THREE.Mesh(innerWireGeo, innerWireMat);
+            shieldGroup.add(innerWireMesh);
+
+            // 4. Orbital Ring 1
+            const ring1Geo = new THREE.TorusGeometry(1.85, 0.022, 16, 100);
+            const ring1Mat = new THREE.MeshBasicMaterial({
+                color: 0x06b6d4,
+                transparent: true,
+                opacity: 0.85
+            });
+            ring1Mesh = new THREE.Mesh(ring1Geo, ring1Mat);
+            ring1Mesh.rotation.x = Math.PI / 3;
+            shieldGroup.add(ring1Mesh);
+
+            // 5. Orbital Ring 2
+            const ring2Geo = new THREE.TorusGeometry(2.15, 0.022, 16, 100);
+            const ring2Mat = new THREE.MeshBasicMaterial({
+                color: 0x818cf8,
+                transparent: true,
+                opacity: 0.75
+            });
+            ring2Mesh = new THREE.Mesh(ring2Geo, ring2Mat);
+            ring2Mesh.rotation.y = -Math.PI / 4;
+            shieldGroup.add(ring2Mesh);
+
+            // 6. Shockwave Ring (expands outward when triggered)
+            const shockGeo = new THREE.RingGeometry(0.1, 0.16, 64);
+            shockMat = new THREE.MeshBasicMaterial({
+                color: 0xef4444,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0
+            });
+            shockMesh = new THREE.Mesh(shockGeo, shockMat);
+            shieldGroup.add(shockMesh);
+
+            // 7. Ambient Particle Swarm
+            const particleCount = 650;
+            const particleGeo = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                const radius = 2.4 + Math.random() * 2.2;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos((Math.random() * 2) - 1);
+                positions[i] = radius * Math.sin(phi) * Math.cos(theta);
+                positions[i + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                positions[i + 2] = radius * Math.cos(phi);
+            }
+            particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const particleMat = new THREE.PointsMaterial({
+                color: 0x38bdf8,
+                size: 0.035,
+                transparent: true,
+                opacity: 0.65
+            });
+            particleSystem = new THREE.Points(particleGeo, particleMat);
+            threeScene.add(particleSystem);
+
+            // Mouse & Touch 360° Drag & Zoom
+            container.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                prevMousePos = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('mouseup', () => { isDragging = false; });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const deltaX = e.clientX - prevMousePos.x;
+                const deltaY = e.clientY - prevMousePos.y;
+                targetRotY += deltaX * 0.008;
+                targetRotX += deltaY * 0.008;
+                prevMousePos = { x: e.clientX, y: e.clientY };
+            });
+
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevMousePos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchend', () => { isDragging = false; });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const deltaX = e.touches[0].clientX - prevMousePos.x;
+                const deltaY = e.touches[0].clientY - prevMousePos.y;
+                targetRotY += deltaX * 0.008;
+                targetRotX += deltaY * 0.008;
+                prevMousePos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                threeCamera.position.z = Math.min(Math.max(threeCamera.position.z + e.deltaY * 0.003, 3.2), 7.5);
+            }, { passive: false });
+
+            window.addEventListener('resize', () => {
+                if (!container || !threeRenderer || !threeCamera) return;
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                threeCamera.aspect = w / h;
+                threeCamera.updateProjectionMatrix();
+                threeRenderer.setSize(w, h);
+            });
+
+            animate3D();
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            const time = performance.now() * 0.001;
+
+            if (shieldGroup) {
+                shieldGroup.rotation.y += (targetRotY - shieldGroup.rotation.y) * 0.08 + (0.004 * rotSpeedMultiplier);
+                shieldGroup.rotation.x += (targetRotX - shieldGroup.rotation.x) * 0.08;
+            }
+
+            if (ring1Mesh) ring1Mesh.rotation.z += 0.012 * rotSpeedMultiplier;
+            if (ring2Mesh) ring2Mesh.rotation.x += 0.015 * rotSpeedMultiplier;
+            if (shellMesh) shellMesh.rotation.y -= 0.006 * rotSpeedMultiplier;
+            if (particleSystem) particleSystem.rotation.y += 0.0015;
+
+            if (coreMesh) {
+                const breath = 1 + Math.sin(time * 2.5) * 0.04;
+                coreMesh.scale.set(breath, breath, breath);
+            }
+
+            if (shockwaveActive && shockMesh) {
+                shockwaveScale += 0.12;
+                shockwaveOpacity = Math.max(0, shockwaveOpacity - 0.035);
+                shockMesh.scale.set(shockwaveScale, shockwaveScale, 1);
+                shockMat.opacity = shockwaveOpacity;
+                if (shockwaveOpacity <= 0) {
+                    shockwaveActive = false;
+                }
+            }
+
+            if (threeRenderer && threeScene && threeCamera) {
+                threeRenderer.render(threeScene, threeCamera);
+            }
+        }
+
+        function pulse3DShield(type) {
+            playShieldSound(type);
+
+            const statePill = document.getElementById('shield-core-state');
+            const hudStatus = document.getElementById('hud-status');
+
+            rotSpeedMultiplier = 3.5;
+            shockwaveActive = true;
+            shockwaveScale = 0.5;
+            shockwaveOpacity = 1.0;
+
+            if (!coreMat || !shellMat || !shockMat) return;
+
+            if (type === 'injection' || type === 'shockwave') {
+                coreMat.color.setHex(0xef4444);
+                coreMat.emissive.setHex(0x7f1d1d);
+                shellMat.color.setHex(0xf87171);
+                shockMat.color.setHex(0xef4444);
+                if (statePill) {
+                    statePill.className = "text-xs px-3 py-1 rounded-full font-bold mono bg-rose-100 text-rose-800 border border-rose-300 animate-pulse";
+                    statePill.innerText = "CORE: ATTACK INTERCEPTED (JAILBREAK)";
+                }
+                if (hudStatus) {
+                    hudStatus.className = "text-rose-400 font-bold";
+                    hudStatus.innerText = "THREAT NEUTRALIZED [JAILBREAK 403]";
+                }
+            } else if (type === 'pii') {
+                coreMat.color.setHex(0xf59e0b);
+                coreMat.emissive.setHex(0x78350f);
+                shellMat.color.setHex(0xfbbf24);
+                shockMat.color.setHex(0xf59e0b);
+                if (statePill) {
+                    statePill.className = "text-xs px-3 py-1 rounded-full font-bold mono bg-amber-100 text-amber-800 border border-amber-300 animate-pulse";
+                    statePill.innerText = "CORE: SENSITIVE CREDENTIALS MASKED";
+                }
+                if (hudStatus) {
+                    hudStatus.className = "text-amber-400 font-bold";
+                    hudStatus.innerText = "PII DATA SANITIZED [0 LEAKS]";
+                }
+            } else if (type === 'loop') {
+                coreMat.color.setHex(0x3b82f6);
+                coreMat.emissive.setHex(0x1e3a8a);
+                shellMat.color.setHex(0x60a5fa);
+                shockMat.color.setHex(0x3b82f6);
+                if (statePill) {
+                    statePill.className = "text-xs px-3 py-1 rounded-full font-bold mono bg-blue-100 text-blue-800 border border-blue-300 animate-pulse";
+                    statePill.innerText = "CORE: RUNAWAY LOOP BROKEN";
+                }
+                if (hudStatus) {
+                    hudStatus.className = "text-blue-400 font-bold";
+                    hudStatus.innerText = "CIRCUIT TRIPPED [RECURSION BLOCKED]";
+                }
+            } else if (type === 'cache') {
+                coreMat.color.setHex(0x10b981);
+                coreMat.emissive.setHex(0x064e3b);
+                shellMat.color.setHex(0x34d399);
+                shockMat.color.setHex(0x10b981);
+                if (statePill) {
+                    statePill.className = "text-xs px-3 py-1 rounded-full font-bold mono bg-emerald-100 text-emerald-800 border border-emerald-300";
+                    statePill.innerText = "CORE: INSTANT CACHE HIT (0.8ms)";
+                }
+                if (hudStatus) {
+                    hudStatus.className = "text-emerald-400 font-bold";
+                    hudStatus.innerText = "CACHE SERVED [<1ms SUB-LATENCY]";
+                }
+            }
+
+            if (pulseTimer) clearTimeout(pulseTimer);
+            pulseTimer = setTimeout(() => {
+                if (coreMat) {
+                    coreMat.color.setHex(0x4f46e5);
+                    coreMat.emissive.setHex(0x1e1b4b);
+                }
+                if (shellMat) shellMat.color.setHex(0x6366f1);
+                rotSpeedMultiplier = 1;
+                if (statePill) {
+                    statePill.className = "text-xs px-3 py-1 rounded-full font-bold mono bg-indigo-50 text-indigo-700 border border-indigo-200";
+                    statePill.innerText = "CORE STATE: STEADY DEFENSE";
+                }
+                if (hudStatus) {
+                    hudStatus.className = "text-emerald-400 font-bold";
+                    hudStatus.innerText = "SHIELD ACTIVE (100%)";
+                }
+            }, 1600);
+        }
+
         window.onload = () => {
             selectFramework('crewai');
             initCharts();
+            init3DShield();
             fetchStats();
             setInterval(fetchStats, 2000);
 
