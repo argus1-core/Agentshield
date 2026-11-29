@@ -1,15 +1,43 @@
 # Security Policy
 
-## Supported Versions
+AgentShield is a security gateway: it scrubs secrets, blocks prompt injections and enforces budgets for AI agents. We take reports about it seriously.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 0.1.x   | :white_check_mark: |
+## Supported versions
 
-## Reporting a Vulnerability
+| Version | Supported |
+| :------ | :-------- |
+| 3.0.x   | ✅ Security fixes |
+| 2.0.x   | ⚠️ Critical fixes only — please upgrade |
+| < 2.0   | ❌ Not supported |
 
-AgentShield is a security gateway designed to protect LLM applications and developers. If you discover a vulnerability in our firewall heuristics, PII scrubbing, or proxy engine, please report it responsibly:
+## Reporting a vulnerability
 
-- **Email**: `security@agentshield.dev`
-- Please provide reproducible steps and a proof-of-concept.
-- We aim to respond within 24 hours.
+**Please do not open a public issue.** Report privately through GitHub:
+
+1. Go to the repository's **Security** tab.
+2. Click **Report a vulnerability** ([direct link](https://github.com/argus1-core/Agentshield/security/advisories/new)).
+3. Include the AgentShield version, steps to reproduce, and a proof of concept if you have one.
+
+We aim to acknowledge reports within 3 days and to ship a fix or mitigation for confirmed issues as quickly as severity requires. We'll credit you in the advisory unless you prefer to stay anonymous.
+
+## In scope
+
+- Secrets or PII reaching an upstream provider or the telemetry database despite redaction being enabled
+- Bypasses of the prompt-injection guard that are practical and reproducible
+- Ways to exceed the budget cap or rate limit, or to defeat the loop breaker
+- Requests routed to an unintended provider, or provider keys exposed to clients
+- Cross-site scripting or other injection in the dashboard
+- Anything that lets a remote party use the gateway when it is bound to `127.0.0.1`
+
+## Out of scope
+
+- Heuristic misses that require unusual encodings and are already noted as limitations (the injection guard is pattern-based, not a model)
+- Findings that require the gateway to be deliberately exposed on a public interface without authentication
+- Vulnerabilities in upstream providers or third-party frameworks
+
+## Deployment guidance
+
+- Keep the default bind address `127.0.0.1`. If you must expose the gateway (for example through a tunnel for Cursor), put authentication in front of it.
+- Provider keys are read from the gateway's environment — don't commit them, and rotate any key that was ever pasted into a prompt, chat or log.
+- Telemetry (`~/.agentshield/telemetry.db`) stores redacted prompt previews; protect it like any other log.
+- The PII scrubber and injection guard reduce risk; they do not replace provider-side controls or least-privilege tool access for your agents.
