@@ -5,7 +5,7 @@
 ### The Ultra-Fast, Local-First AI Agent Gateway, Cost Optimizer & Observability Firewall
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12-brightgreen.svg)](pyproject.toml)
+[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-brightgreen.svg)](pyproject.toml)
 [![Tests](https://img.shields.io/badge/Tests-Passing-success.svg)](tests/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-ff69b4.svg)](CONTRIBUTING.md)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Powered-009688.svg)](https://fastapi.tiangolo.com)
