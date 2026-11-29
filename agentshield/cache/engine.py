@@ -126,6 +126,8 @@ class PromptCache:
                 "total_tokens_saved": saved_tokens,
             }
 
-    def clear(self):
+    def clear(self) -> int:
         with sqlite3.connect(self.db_path) as conn:
-            conn.execute("DELETE FROM prompt_cache")
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM prompt_cache")
+            return cursor.rowcount

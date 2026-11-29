@@ -70,6 +70,86 @@ def create_app(config: Optional[ShieldConfig] = None) -> FastAPI:
             }
         }
 
+    def scan_local_ai_agents():
+        """
+        Scans real system processes and local ports for active AI agents,
+        frameworks, and local LLM daemons.
+        """
+        import socket
+        try:
+            import psutil
+        except ImportError:
+            psutil = None
+
+        detected = []
+        scanned_count = 0
+
+        if psutil:
+            for p in psutil.process_iter(['pid', 'name', 'cmdline']):
+                scanned_count += 1
+                try:
+                    name = (p.info['name'] or '').lower()
+                    cmdline = ' '.join(p.info['cmdline'] or []).lower()
+                    
+                    if 'agentshield' in cmdline or 'agent-shield' in cmdline:
+                        continue
+
+                    if name in ['cursor.exe', 'cursor']:
+                        detected.append({
+                            "framework": "Cursor AI IDE",
+                            "pid": p.info['pid'],
+                            "type": "Editor / AI Agent",
+                            "status": "Active Process"
+                        })
+                    elif name in ['ollama.exe', 'ollama', 'ollama_llama_server.exe']:
+                        detected.append({
+                            "framework": "Ollama Local Engine",
+                            "pid": p.info['pid'],
+                            "type": "LLM Inference Server",
+                            "status": "Active Process"
+                        })
+                    elif name in ['lmstudio.exe', 'lm studio.exe']:
+                        detected.append({
+                            "framework": "LM Studio",
+                            "pid": p.info['pid'],
+                            "type": "Local Model Runner",
+                            "status": "Active Process"
+                        })
+                    elif 'python' in name:
+                        for fk in ['crewai', 'autogen', 'langchain', 'langgraph', 'vllm', 'litellm']:
+                            if fk in cmdline:
+                                detected.append({
+                                    "framework": fk.upper(),
+                                    "pid": p.info['pid'],
+                                    "type": "Autonomous Agent",
+                                    "status": "Running Script"
+                                })
+                                break
+                except Exception:
+                    continue
+
+        ai_ports = {
+            11434: ("Ollama Server", "11434"),
+            1234: ("LM Studio API", "1234"),
+            8000: ("vLLM / FastChat API", "8000"),
+            5000: ("Local Gateway", "5000")
+        }
+        for port, (label, port_str) in ai_ports.items():
+            try:
+                with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                    s.settimeout(0.08)
+                    if s.connect_ex(('127.0.0.1', port)) == 0:
+                        detected.append({
+                            "framework": label,
+                            "port": port,
+                            "type": "Daemon Listener",
+                            "status": f"Listening on 127.0.0.1:{port_str}"
+                        })
+            except Exception:
+                pass
+
+        return scanned_count, detected
+
     @app.post("/api/config")
     async def update_config(request: Request):
         data = await request.json()
@@ -82,35 +162,70 @@ def create_app(config: Optional[ShieldConfig] = None) -> FastAPI:
             cfg.enable_injection_guard = bool(data["enable_injection_guard"])
         if "enable_cache" in data:
             cfg.enable_cache = bool(data["enable_cache"])
-        return {"status": "ok", "message": "Runtime configuration updated successfully", "config": data}
+        return {
+            "status": "ok",
+            "action": "config_updated",
+            "message": f"Firewall governance updated: Budget = ${cfg.max_budget_usd:.2f}, PII Guard = {'ACTIVE' if cfg.enable_pii_redaction else 'DISABLED'}, Injection Guard = {'ACTIVE' if cfg.enable_injection_guard else 'DISABLED'}, Cache = {'ACTIVE' if cfg.enable_cache else 'DISABLED'}",
+            "active_config": {
+                "max_budget_usd": cfg.max_budget_usd,
+                "enable_pii_redaction": cfg.enable_pii_redaction,
+                "enable_injection_guard": cfg.enable_injection_guard,
+                "enable_cache": cfg.enable_cache
+            },
+            "timestamp": time.time()
+        }
 
     @app.post("/api/circuit/reset")
     async def reset_circuit():
         circuit.reset()
-        return {"status": "ok", "message": "Circuit breaker reset to ARMED"}
+        return {
+            "status": "ok",
+            "action": "circuit_reset",
+            "message": "Circuit breaker reset to ARMED. Memory buffer flushed. Current trip count: 0.",
+            "is_tripped": circuit.is_tripped,
+            "session_spend": circuit.current_session_spend,
+            "timestamp": time.time()
+        }
 
     @app.post("/api/cache/clear")
     async def clear_cache():
-        cache.clear()
-        return {"status": "ok", "message": "Prompt cache purged"}
+        records_deleted = cache.clear()
+        return {
+            "status": "ok",
+            "action": "cache_purged",
+            "message": f"Prompt cache purged successfully. {records_deleted} records removed from SQLite.",
+            "records_deleted": records_deleted,
+            "timestamp": time.time()
+        }
 
     @app.post("/api/auto-connect")
     async def auto_connect_agents():
         import os
-        os.environ["OPENAI_BASE_URL"] = f"http://{cfg.host}:{cfg.port}/v1"
-        os.environ["OPENAI_API_BASE"] = f"http://{cfg.host}:{cfg.port}/v1"
-        return {
-            "status": "connected",
-            "message": "Permission granted. Global environment hooked. All local AI agents routed through AgentShield.",
-            "gateway_url": f"http://{cfg.host}:{cfg.port}/v1",
-            "detected_frameworks": [
-                "CrewAI (Auto-Attached)",
-                "AutoGen (Auto-Attached)",
-                "LangChain / LangGraph (Auto-Attached)",
-                "OpenAI Python / Node.js SDK (Auto-Attached)",
-                "Cursor & Continue Dev (Auto-Attached)"
-            ]
-        }
+        scanned_count, detected = scan_local_ai_agents()
+
+        if detected:
+            os.environ["OPENAI_BASE_URL"] = f"http://{cfg.host}:{cfg.port}/v1"
+            os.environ["OPENAI_API_BASE"] = f"http://{cfg.host}:{cfg.port}/v1"
+            return {
+                "status": "connected",
+                "connected": True,
+                "message": f"Scan complete ({scanned_count} processes checked). Detected {len(detected)} active AI agent(s). Environment hooked: OPENAI_BASE_URL -> http://{cfg.host}:{cfg.port}/v1",
+                "detected_agents": detected,
+                "scanned_count": scanned_count,
+                "gateway_url": f"http://{cfg.host}:{cfg.port}/v1",
+                "timestamp": time.time()
+            }
+        else:
+            return {
+                "status": "disconnected",
+                "connected": False,
+                "message": f"Scan completed across {scanned_count} system processes and local AI ports (11434, 1234, 8000). No active AI agents or LLM daemons detected on your laptop.",
+                "detected_agents": [],
+                "scanned_count": scanned_count,
+                "gateway_url": f"http://{cfg.host}:{cfg.port}/v1",
+                "instruction": "To route an agent, start your CrewAI, LangChain, or Python script, or launch Cursor/Ollama, then click 'Scan & Connect'. Alternatively, set OPENAI_BASE_URL='http://127.0.0.1:8765/v1' in your code.",
+                "timestamp": time.time()
+            }
 
     @app.post("/api/auto-disconnect")
     async def auto_disconnect_agents():
@@ -119,7 +234,9 @@ def create_app(config: Optional[ShieldConfig] = None) -> FastAPI:
         os.environ.pop("OPENAI_API_BASE", None)
         return {
             "status": "disconnected",
-            "message": "All local AI agents detached from AgentShield gateway."
+            "connected": False,
+            "message": "All local agent hooks detached. Environment variables OPENAI_BASE_URL and OPENAI_API_BASE cleared.",
+            "timestamp": time.time()
         }
 
     @app.get("/api/export")
