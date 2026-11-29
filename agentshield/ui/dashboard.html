@@ -437,97 +437,97 @@
             <div id="guide-step-0" class="guide-step space-y-4">
                 <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-2">
                     <h4 class="text-sm font-extrabold text-indigo-950 flex items-center space-x-1.5">
-                        <span>🛡️ Waa Maxay AgentShield? (What is it?)</span>
+                        <span>🛡️ What is AgentShield?</span>
                     </h4>
                     <p class="text-xs text-slate-600 leading-relaxed">
-                        <b>AgentShield</b> waa <b>"Waardiye & Miisaaniyadeeye Caqli Badan"</b> oo fariisanaya inta u dhaxaysa koodhkaaga iyo shirkadaha AI-da (sida OpenAI).
+                        <b>AgentShield</b> is an ultra-fast, local-first <b>AI Gateway, Budget Controller & Firewall</b> that sits transparently between your applications and upstream LLM providers (such as OpenAI, Anthropic, or Groq).
                     </p>
-                    <ul class="text-xs text-slate-600 space-y-1.5 pt-1">
+                    <ul class="text-xs text-slate-600 space-y-2 pt-1">
                         <li class="flex items-center space-x-2">
                             <span class="text-emerald-600 font-bold">✓</span>
-                            <span><b>80% Lacag-Dhimis:</b> Su'aalaha soo noqnoqda wuxuu kaga jawaabaa 1ms isagoon lacag bixin (Cache).</span>
+                            <span><b>80% Cost Reduction:</b> Sub-2ms local prompt caching serves duplicate prompts instantly with zero token cost.</span>
                         </li>
                         <li class="flex items-center space-x-2">
                             <span class="text-emerald-600 font-bold">✓</span>
-                            <span><b>Ilaalinta Jeebka:</b> Wuxuu dilaa autonomous agents-ka gala wareeg waalli ah ka hor inta aysan biil badan keenin.</span>
+                            <span><b>Runaway Loop Breaker:</b> Detects and terminates recursive infinite agent loops before they drain your API budget.</span>
                         </li>
                         <li class="flex items-center space-x-2">
                             <span class="text-emerald-600 font-bold">✓</span>
-                            <span><b>Qarinta Sirta:</b> Kaararka bangiga iyo furayaasha sirta ah ayuu qariyaa inta aysan internet-ka u bixin.</span>
+                            <span><b>PII & Secret Scrubber:</b> Redacts credit cards, emails, and leaked API keys in real time before requests leave your machine.</span>
                         </li>
                     </ul>
                 </div>
             </div>
 
-            <!-- Wizard Step 1: How to Connect -->
+            <!-- Wizard Step 2: How to Connect -->
             <div id="guide-step-1" class="guide-step space-y-4 hidden">
                 <div class="space-y-2">
-                    <h4 class="text-sm font-extrabold text-slate-900">🔌 Sida Aad 10 Ilbiriqsi Gudahood Koodhkaaga Ugu Xirayso</h4>
-                    <p class="text-xs text-slate-500">Uma baahnid inaad koodh cusub qorto ama software kale barato. Kaliya beddel hal xariiq:</p>
+                    <h4 class="text-sm font-extrabold text-slate-900">🔌 Connect in Under 10 Seconds</h4>
+                    <p class="text-xs text-slate-500">Zero SDK lock-in or code refactoring required. Simply point your base URL to:</p>
                 </div>
 
                 <div class="p-4 rounded-2xl bg-slate-900 text-slate-200 mono text-xs space-y-2 shadow-inner">
                     <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
-                        <span>Python (OpenAI SDK / CrewAI / LangChain)</span>
+                        <span>Python (OpenAI SDK / CrewAI / AutoGen / LangChain)</span>
                         <button onclick="navigator.clipboard.writeText('client = OpenAI(base_url=\'http://127.0.0.1:8765/v1\')'); alert('Copied!')" class="text-cyan-400 hover:underline">Copy</button>
                     </div>
                     <pre class="text-[11px] text-indigo-300">from openai import OpenAI
 
-<span class="text-slate-500"># Kaliya ku dar base_url-kan maxalliga ah!</span>
+<span class="text-slate-500"># Simply point base_url to your local AgentShield gateway!</span>
 client = OpenAI(
     <b class="text-emerald-400">base_url="http://127.0.0.1:8765/v1"</b>,
     api_key="your-api-key"
 )</pre>
                 </div>
-                <p class="text-[11px] text-slate-500">Isla marka aad koodhkaaga ku darto, dhammaan difaaca iyo kormeerka shaashaddan ku yaal toos ayay u bilaabayaan!</p>
+                <p class="text-[11px] text-slate-500">Once connected, all LLM queries are filtered, cached, monitored, and protected in real time.</p>
             </div>
 
-            <!-- Wizard Step 2: Understanding the 4 Tabs -->
+            <!-- Wizard Step 3: Understanding the 4 Tabs -->
             <div id="guide-step-2" class="guide-step space-y-4 hidden">
                 <div class="space-y-2">
-                    <h4 class="text-sm font-extrabold text-slate-900">🧭 Qeybaha Command Center-ka Kuu Furan</h4>
-                    <p class="text-xs text-slate-500">Dashboard-ku wuxuu ka kooban yahay 4 qaybood oo fudud:</p>
+                    <h4 class="text-sm font-extrabold text-slate-900">🧭 Command Center Navigation Pillars</h4>
+                    <p class="text-xs text-slate-500">AgentShield is organized into four intuitive operational pillars:</p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3 text-xs">
                     <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
                         <span class="font-extrabold text-indigo-700 block">📊 Live Analytics</span>
-                        <p class="text-[11px] text-slate-500">Waxaad ka arkaysaa lacagta kuu baaqatay, tirada su'aalaha, iyo xawaaraha (Latency).</p>
+                        <p class="text-[11px] text-slate-500">Monitor live spend, cache savings ratio, token throughput, and response latency.</p>
                     </div>
                     <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
                         <span class="font-extrabold text-indigo-700 block">🛡️ Interception Stream</span>
-                        <p class="text-[11px] text-slate-500">Su'aal kasta oo AI loo diro halkaan ayay saf ugu soo gelaysaa si toos ah.</p>
+                        <p class="text-[11px] text-slate-500">Inspect captured requests in real time with 1-click deep diagnostic drawers.</p>
                     </div>
                     <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
                         <span class="font-extrabold text-indigo-700 block">⚡ Security Playground</span>
-                        <p class="text-[11px] text-slate-500">Goob tijaabo ah oo aad 1-click ku tijaabin karto weerarrada iyo sida uu u celinayo.</p>
+                        <p class="text-[11px] text-slate-500">Simulate attacks, credential leaks, and runaway loops with 1-click testing.</p>
                     </div>
                     <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
                         <span class="font-extrabold text-indigo-700 block">⚙️ Governance</span>
-                        <p class="text-[11px] text-slate-500">Halkaan waxaad ka xaddidi kartaa miisaaniyadda (\$1 - \$100) iyo xawaaraha.</p>
+                        <p class="text-[11px] text-slate-500">Configure hard session budget caps ($1 - $100), rate limits, and safety toggles.</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Wizard Step 3: Interactive Q&A Assistant -->
+            <!-- Wizard Step 4: Interactive Q&A Assistant -->
             <div id="guide-step-3" class="guide-step space-y-4 hidden">
                 <div class="space-y-2">
-                    <h4 class="text-sm font-extrabold text-slate-900">💬 Su'aalaha Badanaa La Isweydiiyo (Quick FAQ)</h4>
-                    <p class="text-xs text-slate-500">Dooro mid ka mid ah su'aalahan si aan degdeg kuugu sharxo:</p>
+                    <h4 class="text-sm font-extrabold text-slate-900">💬 Frequently Asked Questions (FAQ)</h4>
+                    <p class="text-xs text-slate-500">Select any question below for an immediate technical briefing:</p>
                 </div>
 
                 <div class="space-y-2">
                     <button onclick="showFaq('cache')" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 transition flex items-center justify-between">
-                        <span>⚡ Sidee buu 80% lacagta iigu dhimayaa?</span>
-                        <span class="text-indigo-600">Arag ▾</span>
+                        <span>⚡ How does AgentShield achieve up to 80% cost reduction?</span>
+                        <span class="text-indigo-600">View ▾</span>
                     </button>
                     <button onclick="showFaq('loop')" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 transition flex items-center justify-between">
-                        <span>🛑 Muxuu yahay Circuit Breaker-ku?</span>
-                        <span class="text-indigo-600">Arag ▾</span>
+                        <span>🛑 What is the Runaway Loop Circuit Breaker?</span>
+                        <span class="text-indigo-600">View ▾</span>
                     </button>
                     <button onclick="showFaq('privacy')" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 transition flex items-center justify-between">
-                        <span>🔒 Xogtadaydu miyay computer-kayga ka baxaysaa?</span>
-                        <span class="text-indigo-600">Arag ▾</span>
+                        <span>🔒 Does any of my private prompt data leave my machine?</span>
+                        <span class="text-indigo-600">View ▾</span>
                     </button>
                 </div>
 
@@ -957,11 +957,11 @@ client = OpenAI(
             box.classList.remove('hidden');
 
             if (topic === 'cache') {
-                txt.innerHTML = "<b>Sidee buu lacagta u dhimayaa?</b><br>Marka aad AI wax weydiiso, AgentShield wuxuu su'aasha iyo jawaabta ku kaydinayaa xusuus degdeg ah (SQLite Cache). Haddii isla su'aashaas mar dambe la weydiiyo ama autonomous agent ku celiyo, dib ugama doonayo OpenAI — ee wuxuu kaga jawaabayaa <b>1ms</b> gudahood iyadoo <b>$0.0000</b> ku baxday!";
+                txt.innerHTML = "<b>How does prompt caching work?</b><br>When your application queries an LLM, AgentShield computes a deterministic hash of the prompt and caches both request and response in an embedded, ultra-fast SQLite engine. If identical or normalized queries are sent again, AgentShield serves them in under <b>1ms</b> at <b>$0.0000</b> cost without touching external upstream APIs.";
             } else if (topic === 'loop') {
-                txt.innerHTML = "<b>Waa maxay Circuit Breaker-ku?</b><br>Sida fiyuuska gurigaaga u go'o marka koronto badani timaado si uusan gurigu u guban, AgentShield wuxuu gooyaa xiriirka AI-da haddii uu arko agent ku wareegaya 4-5 jeer isku meel, si uu uga hortago in kaarkaaga bangiga laga gooyo boqolaal doolar!";
+                txt.innerHTML = "<b>What is the Runaway Loop Circuit Breaker?</b><br>Autonomous agents (like ReAct loops in CrewAI / AutoGen / LangGraph) frequently get trapped in recursive thought cycles. AgentShield tracks query velocity; if an agent repeats similar queries 4+ times, the circuit breaker automatically trips to <b>HTTP 429 Blocked</b>, halting the runaway loop before exhausting your credit card.";
             } else if (topic === 'privacy') {
-                txt.innerHTML = "<b>Xogtaydu ma baxaysaa?</b><br><b>Maya, haba yaraatee!</b> AgentShield waa 100% maxalli (Local-first). Xogtaadu kuma baxdo server-yo kale. Waxaa intaas dheer in haddii aad si khalad ah u dirto kaarkaaga bangiga ama API key sir ah, isaga ayaa isla markiiba qarinaya oo ku beddelaya [REDACTED].";
+                txt.innerHTML = "<b>Does my prompt data ever leave my machine?</b><br><b>No, 100% local-first!</b> AgentShield runs entirely within your local execution environment. Zero logs, tokens, or telemetry are ever sent to third-party servers. Additionally, our real-time PII scrubber masks credit cards, passwords, and secret API keys before any request reaches external model providers.";
             }
         }
 
