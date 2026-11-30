@@ -1,5 +1,20 @@
 # FAQ & troubleshooting
 
+**Has Custos been security-audited?**
+Not independently. See [limitations](limitations.md#1-security-audit-status) for what is tested and how to report findings.
+
+**Will it stop every prompt injection?**
+No. The pattern guard catches known phrasing (35/35 on our corpus) but misses translated or novel attacks. Human approval, canary tokens and the MCP firewall cover what it misses — see [limitations](limitations.md#3-prompt-injection-no-filter-catches-everything).
+
+**It blocked something legitimate.**
+Switch the injection guard to monitor mode (`CUSTOS_INJECTION_MODE=monitor`), or set the tool policy to *allow* / narrow its pattern. See [false positives](limitations.md#4-false-positives).
+
+**Is it ready for production?**
+Roll out in monitor mode first and read the [production checklist](limitations.md#5-production-readiness). It is a single instance without high availability.
+
+**How do I know a download is genuine without code signing?**
+Check `SHA256SUMS.txt` and run `gh attestation verify <file> --repo argus1-core/Custos`.
+
 **Does my data leave my machine?**
 Only the (redacted) request to the model provider you choose. No Custos servers, no telemetry. With [air-gap mode](providers-failover-offline.md#air-gap-mode) nothing leaves at all.
 

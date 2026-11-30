@@ -21,6 +21,7 @@ Custos is a local gateway that sits between AI agents and model providers. It de
 - [Audit report (PDF)](audit-report.md)
 
 ## Reference
+- [Limitations, threat model & production readiness](limitations.md) — read before relying on Custos
 - [Security model & remote access](security.md)
 - [Configuration (CLI, env vars, settings)](configuration.md)
 - [HTTP API](api.md)

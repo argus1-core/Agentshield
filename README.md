@@ -8,10 +8,10 @@
 
 *Quis custodiet ipsos custodes?* — Custos (Latin: **guardian**) is the local-first firewall that watches every AI agent, stops what is dangerous, and asks a human before anything irreversible happens.
 
-[![Version](https://img.shields.io/badge/version-6.0.0-4de2ff.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-6.1.0-4de2ff.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10_|_3.11_|_3.12-brightgreen.svg)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/tests-72_passing-success.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-161_passing-success.svg)](tests/)
 [![CI](https://img.shields.io/badge/CI-Windows_|_macOS_|_Linux-8b7bff.svg)](.github/workflows/ci.yml)
 [![Docker](https://img.shields.io/badge/docker-ghcr.io%2Fargus1--core%2Fcustos-2496ED.svg)](#-install)
 
@@ -19,7 +19,7 @@
 <a href="https://github.com/argus1-core/Custos/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/Download-macOS-000000?style=for-the-badge&logo=apple&logoColor=white"></a>
 <a href="https://github.com/argus1-core/Custos/releases/latest"><img alt="Download for Linux" src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black"></a>
 
-[Install](#-install) · [Features](#-what-custos-does) · [Connect agents](#-connect-any-agent) · [Dashboard](#-the-dashboard) · [Docs](docs/README.md) · [Changelog](CHANGELOG.md)
+[Install](#-install) · [Features](#-what-custos-does) · [Connect agents](#-connect-any-agent) · [Dashboard](#-the-dashboard) · [Limitations](docs/limitations.md) · [Docs](docs/README.md) · [Changelog](CHANGELOG.md)
 
 <img src="custos/ui/assets/social-preview.png" alt="Custos — Who watches your AI agents?" width="820">
 
@@ -93,7 +93,7 @@ Everything runs on your machine. No Custos cloud, no telemetry.
 
 The app starts the gateway and opens the dashboard in its own window. In Chrome or Edge, **Install app** pins it like a native application.
 
-> The desktop builds aren't code-signed yet. Windows: *More info → Run anyway*. macOS: right-click → *Open* once.
+> The desktop builds aren't code-signed yet. Windows: *More info → Run anyway*. macOS: right-click → *Open* once. Every release ships `SHA256SUMS.txt` and a GitHub build-provenance attestation so you can [verify the download](docs/limitations.md#6-desktop-builds-are-not-code-signed).
 
 ---
 
@@ -166,7 +166,23 @@ Configuration, environment variables and the full HTTP API are in **[docs/](docs
 
 ## 📚 Documentation
 
-[Getting started](docs/getting-started.md) · [Connecting agents](docs/connecting-agents.md) · [Human-in-the-loop](docs/human-in-the-loop.md) · [MCP firewall](docs/mcp-firewall.md) · [Canary tokens](docs/canary-tokens.md) · [Providers, failover & air-gap](docs/providers-failover-offline.md) · [Caching](docs/caching.md) · [Budgets, wallets & alerts](docs/budgets-wallets-alerts.md) · [Flight recorder](docs/flight-recorder.md) · [Audit report](docs/audit-report.md) · [Security](docs/security.md) · [Configuration](docs/configuration.md) · [HTTP API](docs/api.md) · [FAQ](docs/faq.md)
+[Getting started](docs/getting-started.md) · [Connecting agents](docs/connecting-agents.md) · [Human-in-the-loop](docs/human-in-the-loop.md) · [MCP firewall](docs/mcp-firewall.md) · [Canary tokens](docs/canary-tokens.md) · [Providers, failover & air-gap](docs/providers-failover-offline.md) · [Caching](docs/caching.md) · [Budgets, wallets & alerts](docs/budgets-wallets-alerts.md) · [Flight recorder](docs/flight-recorder.md) · [Audit report](docs/audit-report.md) · [Security](docs/security.md) · [Limitations](docs/limitations.md) · [Configuration](docs/configuration.md) · [HTTP API](docs/api.md) · [FAQ](docs/faq.md)
+
+---
+
+## ⚠️ Limitations — read before production
+
+Custos lowers risk; it does not make agents safe on its own. In short (details in **[docs/limitations.md](docs/limitations.md)**):
+
+| Question | Honest answer |
+| :--- | :--- |
+| **Has it been independently audited?** | **No.** There is no third-party security audit yet. It has 161 automated tests on 3 operating systems, a labelled attack corpus in CI and a Docker smoke test — but no outside review. Audits are welcome. |
+| **Does it stop all prompt injection?** | **No — nothing does.** The pattern guard caught 35/35 attacks and 0/30 false alarms on our own corpus, and still misses translated, role-play and social-engineering injections. That's why Custos also uses layers that don't need to recognise the attack: human approval of risky actions, canary tokens, the MCP firewall and least-privilege tool policies. |
+| **Can it block legitimate work?** | **Yes, sometimes.** Quoted attack phrases, `rm -rf ./node_modules`, card-like numbers. Use **monitor mode** (detect and alert without blocking), tune tool policies, and review the stream and recorder. |
+| **Is it production-proven?** | **Not yet at scale.** About 2 ms overhead per request in our benchmark, but single instance, no HA, some state in memory, not load-tested at high volume. Roll out in monitor mode first ([checklist](docs/limitations.md#5-production-readiness)). |
+| **Are the apps code-signed?** | **No.** Windows/macOS will warn. Verify with `SHA256SUMS.txt` and `gh attestation verify`, or use pip/Docker. |
+
+Custos does **not** protect agents that bypass it, actions taken without asking a model, a compromised computer, or anyone holding the dashboard token.
 
 ---
 
@@ -180,7 +196,7 @@ The Roman poet Juvenal asked *"Quis custodiet ipsos custodes?"* — who will gua
 
 ## 🤝 Contributing
 
-Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). 72 tests run on Windows, macOS and Linux and need no API keys:
+Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). 161 tests run on Windows, macOS and Linux and need no API keys:
 
 ```bash
 pip install -e . pytest && pytest -q

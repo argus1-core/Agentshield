@@ -48,4 +48,5 @@ class ShieldConfig(BaseModel):
             enable_cache=env("CACHE", "true").lower() in ("true", "1", "yes"),
             enable_pii_redaction=env("PII", "true").lower() in ("true", "1", "yes"),
             enable_injection_guard=env("INJECTION_GUARD", "true").lower() in ("true", "1", "yes"),
+            block_on_injection=(env("INJECTION_MODE", "block") or "block").lower() != "monitor",
         )

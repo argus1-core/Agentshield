@@ -57,6 +57,7 @@ def cmd_start(args):
         enable_cache=not args.no_cache,
         enable_pii_redaction=not args.no_pii,
         enable_injection_guard=not args.no_guard,
+        block_on_injection=(args.injection_mode or env("INJECTION_MODE", "block") or "block") != "monitor",
         access_token=args.token or env("TOKEN", ""),
     )
     exposed = cfg.host not in ("127.0.0.1", "localhost", "::1")
@@ -76,7 +77,7 @@ def cmd_start(args):
     table.add_row("Rate Limit", f"{cfg.max_requests_per_minute} req/min")
     table.add_row("Prompt Cache", "ENABLED (SQLite)" if cfg.enable_cache else "DISABLED")
     table.add_row("PII Redaction", "ACTIVE" if cfg.enable_pii_redaction else "DISABLED")
-    table.add_row("Injection Guard", "ACTIVE" if cfg.enable_injection_guard else "DISABLED")
+    table.add_row("Injection Guard", ("BLOCK" if cfg.block_on_injection else "MONITOR ONLY") if cfg.enable_injection_guard else "DISABLED")
     if cfg.access_token:
         table.add_row("Access Token", cfg.access_token)
         table.add_row("Dashboard Login", f"http://{cfg.host}:{cfg.port}/dashboard?token={cfg.access_token}")
@@ -234,7 +235,7 @@ def cmd_demo(args):
     pc.set("gpt-4o", msgs, {"choices": [{"message": {"content": "Mogadishu"}}]}, 15, 5, 0.0001)
     cached = pc.get("gpt-4o", msgs)
     console.print(f"[bold cyan]3. Zero-Latency Cache Test:[/bold cyan]")
-    console.print(f"   Cached retrieval hit: [bold green]{bool(cached)}[/bold green] (latency: <1ms)")
+    console.print(f"   Cached retrieval hit: [bold green]{bool(cached)}[/bold green] (local lookup, no API call)")
     console.print(f"   Stats: {pc.get_stats()}\n")
 
     # 4. Test Circuit Breaker
@@ -266,6 +267,8 @@ def main():
     p_start.add_argument("--no-cache", action="store_true", help="Disable prompt cache")
     p_start.add_argument("--no-pii", action="store_true", help="Disable PII scrubbing")
     p_start.add_argument("--no-guard", action="store_true", help="Disable injection firewall")
+    p_start.add_argument("--injection-mode", choices=["block", "monitor"], default=None,
+                         help="block (default) or monitor: detect and log injections without blocking")
     p_start.add_argument("--rpm", type=int, default=60, help="Max requests per minute (default: 60)")
     p_start.add_argument("--token", default="", help="Access token for dashboard/API (auto-generated when --host is not localhost)")
 

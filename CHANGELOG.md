@@ -1,5 +1,20 @@
 # Changelog
 
+## 6.1.0 — honest limits, measured guards
+
+### Added
+- **Monitor mode** for the injection guard (`--injection-mode monitor`, `CUSTOS_INJECTION_MODE`, dashboard selector): detect, log and alert without blocking — for measuring false positives before enforcing.
+- **Anti-obfuscation** in the injection guard: Unicode NFKC folding, invisible/bidi character removal, whitespace collapsing, leetspeak folding and base64 decoding before matching; new patterns for "do not follow your instructions", mode switches, "no restrictions" role-play, prompt-extraction questions, more special tokens and data-exfiltration instructions.
+- **Labelled guard corpus** (`tests/guard_corpus.py`) with regression tests and `scripts/eval_guard.py`: 35/35 attacks detected, 0/30 benign flagged; documented misses and false positives.
+- **Tool-policy regression tests** for everyday vs dangerous commands.
+- **Overhead benchmark** (`scripts/benchmark.py`).
+- **Release verification**: `SHA256SUMS.txt` and GitHub build-provenance attestations for every release file.
+- **docs/limitations.md**: audit status, threat model, prompt-injection limits, false positives, production readiness, code signing. README "Limitations" section, SECURITY audit status, FAQ answers.
+
+### Changed
+- **~10x lower overhead**: one shared SQLite connection per database in WAL mode with `synchronous=NORMAL` instead of a new connection and fsync per write — about 2 ms p50 per request (was ~20 ms) in the benchmark.
+- Latency wording in the dashboard and docs now reflects measured numbers.
+
 ## 6.0.0 — AgentShield is now **Custos**
 
 *Quis custodiet ipsos custodes?* — Custos (Latin: guardian) watches your AI agents.

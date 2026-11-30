@@ -10,6 +10,10 @@ Custos is a security gateway: it scrubs secrets, blocks prompt injections and en
 | 4.0.x   | ⚠️ Critical fixes only — please upgrade |
 | < 4.0   | ❌ Not supported |
 
+## Audit status
+
+Custos has **not** been independently audited. It is covered by automated tests (including a labelled prompt-injection corpus and control-plane protection tests) on Windows, macOS and Linux, but no third party has reviewed it. See [docs/limitations.md](docs/limitations.md) for the threat model and known limits. If you audit Custos, we would be glad to link your report.
+
 ## Reporting a vulnerability
 
 **Please do not open a public issue.** Report privately through GitHub:

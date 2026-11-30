@@ -87,6 +87,10 @@ jobs:
     needs: [apps, python-package]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -111,7 +115,29 @@ jobs:
             echo "The dashboard opens as its own app window. In Chrome/Edge you can also click **Install app** to pin it like a native app."
             echo ""
             cat notes.md
+            echo ""
+            echo "## Verify your download"
+            echo ""
+            echo "The apps are not code-signed yet. Instead, every file has a SHA-256 checksum and a signed GitHub build-provenance attestation proving it was built by this repository's release workflow from tag \`${GITHUB_REF_NAME}\`."
+            echo ""
+            echo "\`\`\`"
+            echo "# checksum (compare with SHA256SUMS.txt)"
+            echo "certutil -hashfile Custos-Windows-x64.zip SHA256      # Windows"
+            echo "shasum -a 256 Custos-macOS-arm64.zip                  # macOS / Linux"
+            echo ""
+            echo "# provenance (GitHub CLI)"
+            echo "gh attestation verify Custos-Windows-x64.zip --repo ${GITHUB_REPOSITORY}"
+            echo "\`\`\`"
           } > body.md
+      - name: Checksums
+        run: |
+          cd artifacts
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Build provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "artifacts/*"
       - uses: softprops/action-gh-release@v2
         with:
           name: Custos ${{ github.ref_name }}

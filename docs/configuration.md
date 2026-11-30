@@ -5,7 +5,7 @@
 ```text
 custos app          [--port 8765] [--no-browser]                start + open the dashboard window
 custos start        [--host] [--port] [--upstream URL] [--budget USD] [--rpm N]
-                         [--token TOKEN] [--no-cache] [--no-pii] [--no-guard]
+                         [--token TOKEN] [--no-cache] [--no-pii] [--no-guard] [--injection-mode block|monitor]
 custos mcp-proxy    [--name] [--gateway URL] [--timeout S] [--token] -- <server command>
 custos report       [--days 30] [--out file.pdf] [--gateway URL] [--token]
 custos providers                                              which provider keys are set
@@ -23,6 +23,7 @@ custos demo                                                   self-contained dia
 | `CUSTOS_BUDGET` | `10.0` | Session budget (USD) |
 | `CUSTOS_RPM` | `60` | Requests per minute |
 | `CUSTOS_CACHE` / `_PII` / `_INJECTION_GUARD` | `true` | Core guards |
+| `CUSTOS_INJECTION_MODE` | `block` | `monitor` = detect, log and alert without blocking |
 | `CUSTOS_TOKEN` | — | Access token ([security](security.md)) |
 | `CUSTOS_ANTHROPIC_NATIVE_URL` | `https://api.anthropic.com` | Target for `/v1/messages` |
 | `CUSTOS_<PROVIDER>_URL` | provider default | Override a provider base URL |

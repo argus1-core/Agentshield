@@ -1062,7 +1062,7 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
       <div class="glass attack green reveal" style="--d:.24s" data-tilt>
         <div style="display:flex;justify-content:space-between;align-items:center"><span class="ico green"><svg class="i"><use href="#i-bolt"/></svg></span><span class="num">SIM · 04</span></div>
         <h3>Cache hit</h3>
-        <p>A repeated prompt is served from the local SQLite cache in under a millisecond, at zero cost.</p>
+        <p>A repeated prompt is served from the local SQLite cache in a few milliseconds, at zero cost.</p>
         <button class="launch" onclick="triggerSim('cache')">Send duplicate<svg class="i"><use href="#i-arrow"/></svg></button>
       </div>
       <div class="glass attack red reveal" data-tilt>
@@ -1123,6 +1123,13 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
           <label class="toggle"><div><b>PII redaction</b><span class="d">Mask keys &amp; cards</span></div><span class="switch"><input id="toggle-pii" type="checkbox" checked><span class="track"></span></span></label>
           <label class="toggle"><div><b>Injection guard</b><span class="d">Block jailbreaks</span></div><span class="switch"><input id="toggle-injection" type="checkbox" checked><span class="track"></span></span></label>
           <label class="toggle"><div><b>Prompt cache</b><span class="d">SQLite exact match</span></div><span class="switch"><input id="toggle-cache" type="checkbox" checked><span class="track"></span></span></label>
+        </div>
+        <div class="field" style="border:0;padding-bottom:0">
+          <label for="injection-mode"><span>When an injection is detected</span><span class="hint" style="margin:0">Start in monitor mode to measure false positives</span></label>
+          <select id="injection-mode" class="sel" style="margin:0">
+            <option value="block">Block the request (403)</option>
+            <option value="monitor">Monitor only: log + alert, let it through</option>
+          </select>
         </div>
         <div style="display:flex;justify-content:flex-end;margin-top:24px">
           <button class="btn btn-primary magnetic" onclick="saveConfig()"><svg class="i"><use href="#i-check"/></svg>Save governance settings</button>
@@ -1275,7 +1282,7 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
       <h4>What is Custos?</h4>
       <p>A local-first gateway, budget controller and firewall that sits between your apps and LLM providers like OpenAI, Anthropic or Groq.</p>
       <ul>
-        <li><svg class="i"><use href="#i-check"/></svg><span><b>Prompt cache</b> — duplicate prompts are served locally in under 2 ms at zero token cost.</span></li>
+        <li><svg class="i"><use href="#i-check"/></svg><span><b>Prompt cache</b> — duplicate prompts are served locally in a few milliseconds at zero token cost.</span></li>
         <li><svg class="i"><use href="#i-check"/></svg><span><b>Loop breaker</b> — recursive agent loops are cut off before they drain your budget.</span></li>
         <li><svg class="i"><use href="#i-check"/></svg><span><b>PII scrubber</b> — cards, emails and API keys are masked before a request leaves your machine.</span></li>
       </ul>
@@ -1594,6 +1601,7 @@ async function fetchStats() {
       if (cfg.max_rpm != null) $('input-rpm').value = cfg.max_rpm;
       if (cfg.pii_enabled != null) $('toggle-pii').checked = !!cfg.pii_enabled;
       if (cfg.injection_guard_enabled != null) $('toggle-injection').checked = !!cfg.injection_guard_enabled;
+      if (cfg.injection_mode) $('injection-mode').value = cfg.injection_mode;
       if (cfg.cache_enabled != null) $('toggle-cache').checked = !!cfg.cache_enabled;
     }
 
@@ -1682,7 +1690,7 @@ function openModal(idx) {
   $('modal-model').textContent = r.model;
   $('modal-lat').textContent = `${(r.latency_ms || 0).toFixed(1)} ms`;
   $('modal-cost').textContent = `$${(r.cost_usd || 0).toFixed(5)}`;
-  $('modal-cache').textContent = r.is_cached ? 'HIT (<1ms)' : 'MISS (upstream)';
+  $('modal-cache').textContent = r.is_cached ? 'HIT (served locally)' : 'MISS (upstream)';
   $('modal-prompt').textContent = r.prompt;
   $('modal-agent').textContent = r.agent || '-';
   $('modal-provider').textContent = `${r.provider || 'openai'} · ${r.endpoint || 'chat'}`;
@@ -1711,8 +1719,8 @@ const SIM_COPY = {
     toast: ['PII scrubbed', 'Card and API key masked before forwarding.', 'warn', 'SANITIZED'] },
   loop: { ico: 'blue', i: 'loop', title: 'Runaway loop neutralized', sub: 'Five duplicate cycles were detected and the circuit breaker tripped to protect your budget.', chip: 'red', badge: 'CIRCUIT TRIPPED',
     toast: ['Runaway loop stopped', 'Circuit tripped (HTTP 429). Reset it under Governance.', 'error', '429'] },
-  cache: { ico: 'green', i: 'bolt', title: 'Served from cache', sub: 'The duplicate prompt matched the local cache and returned in 0.8 ms without calling the upstream API.', chip: 'green', badge: 'CACHE HIT · 0.8ms',
-    toast: ['Cache hit', 'Served from SQLite in 0.8 ms at $0.0000.', 'success', 'HIT'] },
+  cache: { ico: 'green', i: 'bolt', title: 'Served from cache', sub: 'The duplicate prompt matched the local cache and was answered without calling the upstream API.', chip: 'green', badge: 'CACHE HIT · LOCAL',
+    toast: ['Cache hit', 'Served from the local cache at $0.0000.', 'success', 'HIT'] },
 };
 async function triggerSim(type) {
   suppressTrafficUntil = performance.now() + 3000;
@@ -1770,7 +1778,7 @@ async function saveConfig() {
   const budget = $('input-budget').value;
   try {
     const res = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ max_budget_usd: budget, max_requests_per_minute: Number($('input-rpm').value) || 60, enable_pii_redaction: $('toggle-pii').checked, enable_injection_guard: $('toggle-injection').checked, enable_cache: $('toggle-cache').checked }) });
+      body: JSON.stringify({ max_budget_usd: budget, max_requests_per_minute: Number($('input-rpm').value) || 60, enable_pii_redaction: $('toggle-pii').checked, enable_injection_guard: $('toggle-injection').checked, injection_mode: $('injection-mode').value, enable_cache: $('toggle-cache').checked }) });
     const data = await res.json();
     playShieldSound('connect');
     pulse3DShield('cache', true);
@@ -1988,7 +1996,7 @@ function prevGuideStep() { if (currentGuideStep > 0) { currentGuideStep--; rende
 function showFaq(topic) {
   $('faq-answer-box').classList.remove('hidden');
   const a = {
-    cache: '<b>How does caching cut costs?</b><br>Custos hashes each prompt and stores the request and response in an embedded SQLite cache. When the same prompt arrives again it is served in under 1 ms at $0.0000, without touching the upstream API.',
+    cache: '<b>How does caching cut costs?</b><br>Custos hashes each prompt and stores the request and response in an embedded SQLite cache. When the same prompt arrives again it is served locally in a few milliseconds at $0.0000, without touching the upstream API.',
     loop: '<b>What is the runaway-loop breaker?</b><br>Autonomous agents (ReAct loops in CrewAI, AutoGen or LangGraph) can get stuck repeating themselves. Custos tracks repeated queries; when an agent repeats itself 4+ times the breaker trips to HTTP 429 and halts the loop.',
     privacy: '<b>Does my prompt data leave my machine?</b><br>The gateway runs locally and sends no telemetry to third parties. Prompts only go to the model provider you configure — and the PII scrubber masks cards, passwords and API keys before they do.',
   };
@@ -2531,7 +2539,7 @@ const STATE_COPY = {
   shockwave: ['CORE: SHOCKWAVE TEST', 'SHOCKWAVE DISCHARGED', 'var(--red)'],
   pii:       ['CORE: CREDENTIALS MASKED', 'PII SANITIZED · 0 LEAKS', 'var(--amber)'],
   loop:      ['CORE: RUNAWAY LOOP BROKEN', 'CIRCUIT TRIPPED · 429', 'var(--blue)'],
-  cache:     ['CORE: INSTANT CACHE HIT', 'CACHE SERVED · <1ms', 'var(--green)'],
+  cache:     ['CORE: INSTANT CACHE HIT', 'CACHE SERVED · LOCAL', 'var(--green)'],
 };
 function pulse3DShield(type, quiet = false) {
   if (!quiet) playShieldSound(type);

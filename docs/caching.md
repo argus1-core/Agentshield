@@ -2,7 +2,7 @@
 
 ## Exact prompt cache (on by default)
 
-Identical requests (same model, messages, temperature — whitespace-normalised) are answered from SQLite in about a millisecond at $0. Responses containing tool calls are not cached. Header `X-Custos-Cache: HIT | MISS | BYPASS` (streams bypass the cache). Default TTL 24 h. Toggle under **Governance → Prompt cache**; purge with **Purge prompt cache**.
+Identical requests (same model, messages, temperature — whitespace-normalised) are answered from the local SQLite cache at $0 — about 2 ms end to end through the gateway in our benchmark (`python scripts/benchmark.py`), versus hundreds of milliseconds for a provider call. Responses containing tool calls are not cached. Header `X-Custos-Cache: HIT | MISS | BYPASS` (streams bypass the cache). Default TTL 24 h. Toggle under **Governance → Prompt cache**; purge with **Purge prompt cache**.
 
 ## Semantic cache (opt-in)
 

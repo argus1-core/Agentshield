@@ -202,6 +202,10 @@ def create_app(config: Optional[ShieldConfig] = None, transport: Optional[httpx.
                              {"agent": ctx.agent, "ip": ctx.client_ip, "threat": threat}, key=ctx.agent)
                     return error(403, f"Custos blocked a prompt injection ({threat['threat_type']}).",
                                  "custos_security_block", flavor, {"threat": threat})
+                else:
+                    gw.event("injection", f"Prompt injection detected, not blocked ({threat['threat_type']})",
+                             f"Monitor mode. Agent: {ctx.agent} · IP {ctx.client_ip}", {"agent": ctx.agent, "ip": ctx.client_ip,
+                             "threat": threat, "mode": "monitor"}, key=ctx.agent + ":monitor")
 
         cn = S.get("canary")
         if cn.get("enabled") and canary.tripped(messages_text(messages, system), cn["token"], cn["url_id"]):
@@ -652,6 +656,10 @@ def create_app(config: Optional[ShieldConfig] = None, transport: Optional[httpx.
                              f"Agent: {ctx.agent} · IP {ctx.client_ip}", {"agent": ctx.agent, "ip": ctx.client_ip, "threat": threat}, key=ctx.agent)
                     return error(403, f"Custos blocked a prompt injection ({threat['threat_type']}).",
                                  "custos_security_block", "openai", {"threat": threat})
+                else:
+                    gw.event("injection", f"Prompt injection detected, not blocked ({threat['threat_type']})",
+                             f"Monitor mode. Agent: {ctx.agent} · IP {ctx.client_ip}", {"agent": ctx.agent, "ip": ctx.client_ip,
+                             "threat": threat, "mode": "monitor"}, key=ctx.agent + ":monitor")
 
         blocked = wallet_check(ctx, "openai") or preflight(ctx, model + "|" + messages_text(view, system), "openai")
         if blocked:

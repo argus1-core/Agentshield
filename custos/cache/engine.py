@@ -4,6 +4,8 @@ Uses SQLite for persistent, fast local caching of LLM requests.
 Reduces development API costs by up to 80% and eliminates redundant network calls.
 """
 import sqlite3
+
+from custos.db import connect
 import hashlib
 import json
 import time
@@ -19,7 +21,7 @@ class PromptCache:
 
     def _ensure_db(self):
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.db_path) as conn:
+        with connect(self.db_path) as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS prompt_cache (
                     key_hash TEXT PRIMARY KEY,
@@ -57,7 +59,7 @@ class PromptCache:
         key = self._hash_request(model, messages, temperature)
         now = time.time()
         
-        with sqlite3.connect(self.db_path) as conn:
+        with connect(self.db_path) as conn:
             cursor = conn.cursor()
             cursor.execute(
                 "SELECT response_json, prompt_tokens, completion_tokens, cost_saved_usd, hit_count, created_at "
@@ -100,7 +102,7 @@ class PromptCache:
         now = time.time()
         prompt_preview = json.dumps(messages)[:300]
         
-        with sqlite3.connect(self.db_path) as conn:
+        with connect(self.db_path) as conn:
             conn.execute("""
                 INSERT OR REPLACE INTO prompt_cache 
                 (key_hash, model, prompt_normalized, response_json, prompt_tokens, completion_tokens, cost_saved_usd, hit_count, created_at, last_accessed)
@@ -108,7 +110,7 @@ class PromptCache:
             """, (key, model, prompt_preview, json.dumps(response_data), prompt_tokens, completion_tokens, cost_saved_usd, now, now))
 
     def get_stats(self) -> Dict[str, Any]:
-        with sqlite3.connect(self.db_path) as conn:
+        with connect(self.db_path) as conn:
             cursor = conn.cursor()
             cursor.execute("""
                 SELECT 
@@ -127,7 +129,7 @@ class PromptCache:
             }
 
     def clear(self) -> int:
-        with sqlite3.connect(self.db_path) as conn:
+        with connect(self.db_path) as conn:
             cursor = conn.cursor()
             cursor.execute("DELETE FROM prompt_cache")
             return cursor.rowcount

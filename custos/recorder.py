@@ -15,6 +15,8 @@ import hashlib
 import json
 import os
 import sqlite3
+
+from custos.db import connect
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -40,7 +42,7 @@ class FlightRecorder:
     def __init__(self, db_path: str = "~/.custos/recorder.db"):
         self.db_path = os.path.expanduser(db_path)
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.db_path) as c:
+        with connect(self.db_path) as c:
             c.execute("""CREATE TABLE IF NOT EXISTS traces (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, session TEXT, ts REAL, agent TEXT, endpoint TEXT, model TEXT,
                 provider TEXT, request TEXT, response_text TEXT, reasoning TEXT, tool_calls TEXT, verdict TEXT,
@@ -51,7 +53,7 @@ class FlightRecorder:
                response_text: str = "", reasoning: str = "", tool_calls: Optional[List[Dict[str, Any]]] = None,
                verdict: Optional[Dict[str, Any]] = None, flags: Optional[List[str]] = None, status: str = "",
                cost: float = 0.0, latency_ms: float = 0.0, prompt_tokens: int = 0, completion_tokens: int = 0) -> int:
-        with sqlite3.connect(self.db_path) as c:
+        with connect(self.db_path) as c:
             cur = c.execute("""INSERT INTO traces (session, ts, agent, endpoint, model, provider, request, response_text, reasoning,
                                tool_calls, verdict, flags, status, cost, latency_ms, prompt_tokens, completion_tokens)
                                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
@@ -61,7 +63,7 @@ class FlightRecorder:
             return int(cur.lastrowid)
 
     def sessions(self, limit: int = 50) -> List[Dict[str, Any]]:
-        with sqlite3.connect(self.db_path) as c:
+        with connect(self.db_path) as c:
             rows = c.execute("""
                 SELECT session, MIN(ts), MAX(ts), COUNT(*), COALESCE(SUM(cost),0), GROUP_CONCAT(DISTINCT agent),
                        GROUP_CONCAT(DISTINCT model),
@@ -74,9 +76,10 @@ class FlightRecorder:
                  "tool_steps": r[9]} for r in rows]
 
     def steps(self, session: str) -> List[Dict[str, Any]]:
-        with sqlite3.connect(self.db_path) as c:
-            c.row_factory = sqlite3.Row
-            rows = c.execute("SELECT * FROM traces WHERE session=? ORDER BY id", (session,)).fetchall()
+        with connect(self.db_path) as c:
+            cur = c.cursor()
+            cur.row_factory = sqlite3.Row          # per cursor: the connection is shared
+            rows = cur.execute("SELECT * FROM traces WHERE session=? ORDER BY id", (session,)).fetchall()
         out = []
         for r in rows:
             d = dict(r)
@@ -89,9 +92,10 @@ class FlightRecorder:
         return out
 
     def get(self, trace_id: int) -> Optional[Dict[str, Any]]:
-        with sqlite3.connect(self.db_path) as c:
-            c.row_factory = sqlite3.Row
-            r = c.execute("SELECT * FROM traces WHERE id=?", (trace_id,)).fetchone()
+        with connect(self.db_path) as c:
+            cur = c.cursor()
+            cur.row_factory = sqlite3.Row
+            r = cur.execute("SELECT * FROM traces WHERE id=?", (trace_id,)).fetchone()
         if not r:
             return None
         d = dict(r)
@@ -99,5 +103,5 @@ class FlightRecorder:
         return d
 
     def clear(self) -> int:
-        with sqlite3.connect(self.db_path) as c:
+        with connect(self.db_path) as c:
             return c.execute("DELETE FROM traces").rowcount

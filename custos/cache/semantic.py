@@ -23,6 +23,8 @@ import math
 import os
 import re
 import sqlite3
+
+from custos.db import connect
 import time
 import zlib
 
@@ -110,7 +112,7 @@ class SemanticCache:
         self.ttl = ttl_seconds
         self._embedder = embedder
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.db_path) as c:
+        with connect(self.db_path) as c:
             c.execute("""CREATE TABLE IF NOT EXISTS semantic_cache (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, ctx TEXT, model TEXT, query TEXT, entities TEXT,
                 vec BLOB, response TEXT, cost REAL, created REAL, hits INTEGER DEFAULT 0, saved REAL DEFAULT 0)""")
@@ -130,7 +132,7 @@ class SemanticCache:
         qv = self.embedder.embed(query)
         qe = entities(query)
         best = None
-        with sqlite3.connect(self.db_path) as c:
+        with connect(self.db_path) as c:
             rows = c.execute("SELECT id, query, entities, vec, response, cost, created FROM semantic_cache "
                              "WHERE ctx=? ORDER BY id DESC LIMIT 500", (ctx,)).fetchall()
             for rid, q, ents, blob, resp, cost, created in rows:
@@ -155,16 +157,16 @@ class SemanticCache:
         if not query.strip():
             return
         vec = array.array("f", self.embedder.embed(query))
-        with sqlite3.connect(self.db_path) as c:
+        with connect(self.db_path) as c:
             c.execute("INSERT INTO semantic_cache (ctx, model, query, entities, vec, response, cost, created) VALUES (?,?,?,?,?,?,?,?)",
                       (ctx, model, query[:2000], json.dumps(sorted(entities(query))), vec.tobytes(), json.dumps(response), cost, time.time()))
 
     def stats(self) -> Dict[str, Any]:
-        with sqlite3.connect(self.db_path) as c:
+        with connect(self.db_path) as c:
             n, hits, saved = c.execute("SELECT COUNT(*), COALESCE(SUM(hits),0), COALESCE(SUM(saved),0) FROM semantic_cache").fetchone()
         return {"entries": n, "hits": hits, "saved_usd": round(saved, 5),
                 "embedder": self._embedder.name if self._embedder else "not loaded"}
 
     def clear(self) -> int:
-        with sqlite3.connect(self.db_path) as c:
+        with connect(self.db_path) as c:
             return c.execute("DELETE FROM semantic_cache").rowcount

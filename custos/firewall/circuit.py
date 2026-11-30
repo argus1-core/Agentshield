@@ -5,6 +5,8 @@ and unexpected multi-hundred dollar API invoices.
 """
 import time
 import sqlite3
+
+from custos.db import connect
 import os
 from collections import deque
 from pathlib import Path
@@ -42,7 +44,7 @@ class CircuitBreaker:
 
     def _init_db(self):
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.db_path) as conn:
+        with connect(self.db_path) as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS request_logs (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -126,7 +128,7 @@ class CircuitBreaker:
         now = time.time()
         flags_str = ",".join(security_flags) if security_flags else ""
         
-        with sqlite3.connect(self.db_path) as conn:
+        with connect(self.db_path) as conn:
             conn.execute("""
                 INSERT INTO request_logs 
                 (timestamp, model, prompt_preview, response_preview, prompt_tokens, completion_tokens, cost_usd, latency_ms, is_cached, security_flags, status, agent, provider, endpoint)
@@ -143,19 +145,19 @@ class CircuitBreaker:
         return time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
 
     def agent_spend_today(self, agent: str) -> float:
-        with sqlite3.connect(self.db_path) as conn:
+        with connect(self.db_path) as conn:
             (v,) = conn.execute("SELECT COALESCE(SUM(cost_usd), 0) FROM request_logs WHERE agent = ? AND timestamp >= ?",
                                 (agent or "", self._midnight())).fetchone()
         return float(v)
 
     def spend_today_by_agent(self) -> Dict[str, Dict[str, float]]:
-        with sqlite3.connect(self.db_path) as conn:
+        with connect(self.db_path) as conn:
             rows = conn.execute("""SELECT COALESCE(NULLIF(agent, ''), 'Unknown client'), COALESCE(SUM(cost_usd), 0), COUNT(*)
                                    FROM request_logs WHERE timestamp >= ? GROUP BY 1""", (self._midnight(),)).fetchall()
         return {a: {"spent": round(c, 6), "requests": n} for a, c, n in rows}
 
     def logs_since(self, since: float) -> List[Dict[str, Any]]:
-        with sqlite3.connect(self.db_path) as conn:
+        with connect(self.db_path) as conn:
             rows = conn.execute("""SELECT timestamp, model, cost_usd, is_cached, security_flags, status, agent, provider
                                    FROM request_logs WHERE timestamp >= ? ORDER BY id""", (since,)).fetchall()
         return [{"timestamp": r[0], "model": r[1], "cost_usd": r[2], "is_cached": bool(r[3]),
@@ -173,7 +175,7 @@ class CircuitBreaker:
         self.recent_prompt_hashes.clear()
 
     def get_summary_metrics(self) -> Dict[str, Any]:
-        with sqlite3.connect(self.db_path) as conn:
+        with connect(self.db_path) as conn:
             cursor = conn.cursor()
             cursor.execute("""
                 SELECT 

@@ -53,6 +53,7 @@ def register_control(app: FastAPI, gw, ui_dir: Path) -> None:
             "config": {"budget_max_usd": cfg.max_budget_usd, "upstream_url": cfg.upstream_url,
                        "upstream_provider": provider_for_url(cfg.upstream_url), "pii_enabled": cfg.enable_pii_redaction,
                        "injection_guard_enabled": cfg.enable_injection_guard, "cache_enabled": cfg.enable_cache,
+                       "injection_mode": "block" if cfg.block_on_injection else "monitor",
                        "max_rpm": cfg.max_requests_per_minute},
         }
 
@@ -257,6 +258,8 @@ def register_control(app: FastAPI, gw, ui_dir: Path) -> None:
             cfg.enable_pii_redaction = bool(data["enable_pii_redaction"])
         if "enable_injection_guard" in data:
             cfg.enable_injection_guard = bool(data["enable_injection_guard"])
+        if data.get("injection_mode") in ("block", "monitor"):
+            cfg.block_on_injection = data["injection_mode"] == "block"
         if "enable_cache" in data:
             cfg.enable_cache = bool(data["enable_cache"])
         if "max_requests_per_minute" in data:
@@ -264,7 +267,7 @@ def register_control(app: FastAPI, gw, ui_dir: Path) -> None:
             circuit.max_rpm = cfg.max_requests_per_minute
         return {"status": "ok", "action": "config_updated",
                 "message": (f"Governance updated: budget ${cfg.max_budget_usd:.2f}, {cfg.max_requests_per_minute} req/min, "
-                            f"PII guard {'on' if cfg.enable_pii_redaction else 'off'}, injection guard {'on' if cfg.enable_injection_guard else 'off'}, "
+                            f"PII guard {'on' if cfg.enable_pii_redaction else 'off'}, injection guard {('on (' + ('block' if cfg.block_on_injection else 'monitor only') + ')') if cfg.enable_injection_guard else 'off'}, "
                             f"cache {'on' if cfg.enable_cache else 'off'}."),
                 "active_config": {"max_budget_usd": cfg.max_budget_usd, "max_requests_per_minute": cfg.max_requests_per_minute,
                                   "enable_pii_redaction": cfg.enable_pii_redaction, "enable_injection_guard": cfg.enable_injection_guard,
