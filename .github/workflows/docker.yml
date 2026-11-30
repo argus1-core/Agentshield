@@ -41,12 +41,12 @@ jobs:
           cache-from: type=gha
       - name: Smoke test (health, token-protected dashboard, virtual key)
         run: |
-          docker run -d --name as -p 8765:8765 -e AGENTSHIELD_TOKEN=smoke-token agentshield:smoke
+          trap 'echo "--- container logs ---"; docker logs as 2>&1 | tail -60' EXIT
+          docker run -d --name as -p 8765:8765 -e AGENTSHIELD_TOKEN=smoke-token -v as-data:/home/agentshield/.agentshield agentshield:smoke
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:8765/health && break; sleep 1; done
           curl -fs http://127.0.0.1:8765/health | grep -q '"auth":true'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/api/stats)" = "401"
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-AgentShield-Token: smoke-token' http://127.0.0.1:8765/api/stats)" = "200"
-          docker logs as | tail -20
           docker rm -f as
       - uses: docker/build-push-action@v6
         with:

@@ -17,7 +17,9 @@ LABEL org.opencontainers.image.title="AgentShield" \
 ENV PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8
 COPY --from=build /dist/*.whl /tmp/
 RUN pip install --no-cache-dir /tmp/*.whl && rm /tmp/*.whl \
-    && useradd --create-home --uid 10001 agentshield
+    && useradd --create-home --uid 10001 agentshield \
+    && mkdir -p /home/agentshield/.agentshield \
+    && chown -R agentshield:agentshield /home/agentshield/.agentshield
 USER agentshield
 WORKDIR /home/agentshield
 VOLUME ["/home/agentshield/.agentshield"]
