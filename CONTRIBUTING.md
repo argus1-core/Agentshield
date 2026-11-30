@@ -25,7 +25,7 @@ The gateway tests run against a mocked upstream (`httpx.MockTransport`), so you 
 | `custos/proxy/server.py` | FastAPI gateway: `/v1/chat/completions`, `/v1/messages`, `/v1/embeddings`, `/v1/completions`, dashboard APIs |
 | `custos/proxy/messages.py` | Text extraction & redaction across content shapes, SSE usage tracker |
 | `custos/providers.py` | Provider registry and model-prefix routing |
-| `custos/integrations.py` | The 49-entry integration catalog, agent fingerprinting, process scanner |
+| `custos/integrations.py` | The 50-entry integration catalog, agent fingerprinting, process scanner |
 | `custos/security/` | PII / secret scrubber and prompt-injection guard |
 | `custos/firewall/` | Budget & loop circuit breaker, telemetry, pricing table |
 | `custos/cache/engine.py` | SQLite prompt cache |

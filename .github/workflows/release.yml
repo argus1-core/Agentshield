@@ -1,7 +1,7 @@
 name: Release
 
 # Builds the standalone apps and Python packages, then publishes a GitHub Release.
-# Trigger: push a tag like v3.0.0  (git tag v3.0.0 && git push origin v3.0.0)
+# Trigger: push a tag like v6.0.1  (git tag v6.0.1 && git push origin v6.0.1)
 on:
   push:
     tags: ["v*"]

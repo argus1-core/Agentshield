@@ -1,6 +1,6 @@
 """
 Zero-Latency Local Prompt Cache Engine.
-Uses SQLite for persistent, ultra-fast (sub-2ms) caching of LLM requests.
+Uses SQLite for persistent, fast local caching of LLM requests.
 Reduces development API costs by up to 80% and eliminates redundant network calls.
 """
 import sqlite3

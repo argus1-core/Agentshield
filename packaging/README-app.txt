@@ -13,7 +13,7 @@ own app window. Keep the console open while you use Custos; close it to stop.
 CONNECT YOUR AGENTS
   OpenAI-compatible tools : base URL  http://127.0.0.1:8765/v1
   Claude Code / Anthropic : ANTHROPIC_BASE_URL=http://127.0.0.1:8765
-  The dashboard's Integration hub has copy-paste setup for 49 tools.
+  The dashboard's Integration hub has copy-paste setup for 50 tools.
 
 PROVIDER KEYS (optional)
   Set environment variables before starting, e.g.
