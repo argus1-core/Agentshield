@@ -97,6 +97,18 @@ class SSEUsageTracker:
         self.prompt_tokens: Optional[int] = None
         self.completion_tokens: Optional[int] = None
         self.text_parts: List[str] = []
+        self.reasoning_parts: List[str] = []
+        self._tools: Dict[int, Dict[str, Any]] = {}
+
+    @property
+    def tool_calls(self) -> List[Dict[str, Any]]:
+        """Tool calls assembled from streamed deltas: [{id, name, arguments}]."""
+        return [{"id": t.get("id", ""), "name": t.get("name", ""), "arguments": t.get("args", "")}
+                for _, t in sorted(self._tools.items())]
+
+    @property
+    def reasoning(self) -> str:
+        return "".join(self.reasoning_parts)
 
     @property
     def text(self) -> str:
@@ -128,6 +140,18 @@ class SSEUsageTracker:
             delta = ch.get("delta") or {}
             if isinstance(delta.get("content"), str):
                 self.text_parts.append(delta["content"])
+            for key in ("reasoning_content", "reasoning"):
+                if isinstance(delta.get(key), str):
+                    self.reasoning_parts.append(delta[key])
+            for tc in delta.get("tool_calls") or []:
+                slot = self._tools.setdefault(tc.get("index", 0), {"args": ""})
+                if tc.get("id"):
+                    slot["id"] = tc["id"]
+                fn = tc.get("function") or {}
+                if fn.get("name"):
+                    slot["name"] = fn["name"]
+                if isinstance(fn.get("arguments"), str):
+                    slot["args"] += fn["arguments"]
         usage = ev.get("usage")
         if isinstance(usage, dict):
             self.prompt_tokens = usage.get("prompt_tokens", self.prompt_tokens)
@@ -140,10 +164,18 @@ class SSEUsageTracker:
             self.prompt_tokens = (usage.get("input_tokens") or 0) + (usage.get("cache_read_input_tokens") or 0) + (usage.get("cache_creation_input_tokens") or 0)
             if usage.get("output_tokens") is not None:
                 self.completion_tokens = usage["output_tokens"]
+        elif t == "content_block_start":
+            block = ev.get("content_block") or {}
+            if block.get("type") == "tool_use":
+                self._tools[ev.get("index", 0)] = {"id": block.get("id", ""), "name": block.get("name", ""), "args": ""}
         elif t == "content_block_delta":
             delta = ev.get("delta") or {}
             if isinstance(delta.get("text"), str):
                 self.text_parts.append(delta["text"])
+            if isinstance(delta.get("thinking"), str):
+                self.reasoning_parts.append(delta["thinking"])
+            if delta.get("type") == "input_json_delta" and ev.get("index", 0) in self._tools:
+                self._tools[ev["index"]]["args"] += delta.get("partial_json", "")
         elif t == "message_delta":
             usage = ev.get("usage") or {}
             if usage.get("output_tokens") is not None:

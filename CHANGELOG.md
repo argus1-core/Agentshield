@@ -1,5 +1,28 @@
 # Changelog
 
+## 4.0.0
+
+### Added
+- **Human-in-the-loop tool guard**: tool calls in model responses (OpenAI `tool_calls`, Anthropic `tool_use`, streaming included) are matched against editable policies (allow / ask / block). "Ask" pauses the request until a human approves or rejects it in the dashboard; timeouts reject (fail closed). Rejected calls are replaced with an explanatory assistant message. 9 default policies (destructive shell/SQL, money movement, outbound messages, force-push, remote script execution, credential access, permission changes, cloud destroy).
+- **MCP firewall** (`agentshield mcp-proxy -- <server>`): stdio proxy that hides poisoned tools, applies tool policies to `tools/call` (with human approval through the gateway), redacts secrets in tool results and flags or blocks prompt injections in them.
+- **Semantic cache** with a context hash, tool-call exclusion and an entity guard; built-in hashed n-gram embedder, optional FastEmbed multilingual model (`agentshield[semantic]`).
+- **Smart failover** across providers on 429 / 5xx / timeouts with health cool-down (`X-AgentShield-Failover` header).
+- **PDF security audit report** (`/api/report.pdf`, `agentshield report`) with a dependency-free PDF writer, plus `/api/report.json`.
+- **Agent flight recorder**: every step stored with redacted request, reasoning, answer, tool calls, verdict, cost and latency; sessions (`X-AgentShield-Session` or automatic); timeline player and step replay on another model.
+- **Alerts** to Telegram, Slack, Discord and webhooks with per-event toggles and de-duplication; budget alerts at 80 / 95 / 100 %.
+- **Agent wallets**: per-agent daily spend limits that pause only the agent that ran out.
+- **Air-gap mode**: reroute all traffic to a local model and block cloud traffic, failover and outgoing alerts.
+- **Canary tokens & honeypot URL**: decoy secrets planted in prompts; leaks withhold the response; honeypot hits are logged with IP and user agent.
+- Persistent runtime settings (`~/.agentshield/settings.json`) with masked secrets, security event log, new dashboard sections (Mission control, Flight recorder, expanded Governance), red approval overlay, two new playground scenarios.
+- 33 new tests (58 total), including an end-to-end stdio MCP proxy test.
+
+### Security
+- The control plane (`/api/*`) now rejects cross-origin browser requests and, when bound to loopback, any Host other than localhost. Previously CORS `*` let any web page open in the user's browser call the dashboard API (approve tool calls, change settings, read recorded prompts). The AI proxy (`/v1/*`) keeps CORS for browser-based clients.
+
+### Changed
+- Gateway split into proxy pipeline (`proxy/server.py`) and control plane (`proxy/control.py`).
+- Purging the cache also clears the semantic cache.
+
 ## 3.0.0
 
 ### Added

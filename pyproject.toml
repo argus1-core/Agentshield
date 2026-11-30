@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentshield"
-version = "3.0.0"
-description = "Local-first AI agent gateway & firewall: multi-provider routing, streaming, prompt cache, PII scrubbing, injection guard and runaway-loop breaker"
+version = "4.0.0"
+description = "Local-first AI agent firewall: human-in-the-loop tool approval, MCP firewall, semantic cache, failover, canary tokens, flight recorder and audit reports"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -16,7 +16,8 @@ keywords = [
     "ai", "agents", "llm", "proxy", "observability", 
     "cost-optimizer", "security", "firewall", "prompt-cache", 
     "langchain", "crewai", "autogen", "anthropic", "claude-code",
-    "openai", "ollama", "groq", "llm-gateway", "ai-gateway"
+    "openai", "ollama", "groq", "llm-gateway", "ai-gateway",
+    "mcp", "human-in-the-loop", "semantic-cache", "audit"
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -39,6 +40,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+semantic = [
+    "fastembed>=0.4",
+]
 build = [
     "pyinstaller>=6.10",
 ]

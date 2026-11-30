@@ -12,7 +12,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
-pytest -v                          # 25 tests, no API keys needed
+pytest -v                          # 58 tests, no API keys needed
 agentshield start --port 8765      # dashboard at http://127.0.0.1:8765/dashboard
 ```
 
@@ -29,6 +29,13 @@ The gateway tests run against a mocked upstream (`httpx.MockTransport`), so you 
 | `agentshield/security/` | PII / secret scrubber and prompt-injection guard |
 | `agentshield/firewall/` | Budget & loop circuit breaker, telemetry, pricing table |
 | `agentshield/cache/engine.py` | SQLite prompt cache |
+| `agentshield/cache/semantic.py` | Semantic cache, embedders, entity guard |
+| `agentshield/guard/` | Tool policies and human-in-the-loop approvals |
+| `agentshield/mcp/firewall.py` | MCP stdio firewall |
+| `agentshield/recorder.py` | Agent flight recorder |
+| `agentshield/alerts.py`, `canary.py`, `failover.py`, `settings.py` | Alerts, canary tokens, failover, runtime settings |
+| `agentshield/reports/` | PDF audit report |
+| `agentshield/proxy/control.py` | Dashboard / control-plane APIs |
 | `agentshield/ui/dashboard.html` | Single-file 3D dashboard (Three.js, Chart.js) |
 | `agentshield/cli.py` | `start`, `stats`, `providers`, `integrations`, `demo` |
 | `tests/` | Unit and end-to-end gateway tests |

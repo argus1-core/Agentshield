@@ -278,6 +278,86 @@ h2 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;back
 #modal-response{padding:14px;border-radius:12px;background:rgba(2,3,7,.75);border:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:#c9d1e4;white-space:pre-wrap;word-break:break-word;max-height:140px;overflow:auto}
 @media (max-width:960px){.hub-body{grid-template-columns:1fr}.fw-list{max-height:220px}}
 
+/* ---------- v4: mission control, recorder, governance ---------- */
+.mc-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:16px}
+.mc-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:18px 0 8px}
+.mc-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.sel,.inp{height:38px;padding:0 12px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--ink);font-size:13px;outline:none;transition:border-color .2s}
+.sel:focus,.inp:focus{border-color:rgba(77,226,255,.5)}
+.sel{margin-left:8px}
+textarea.inp{height:auto;padding:10px 12px;width:100%;resize:vertical;line-height:1.6}
+.inp{width:100%}
+.approval-list{display:flex;flex-direction:column;gap:10px;min-height:70px}
+.approval{border:1px solid rgba(255,77,109,.4);background:linear-gradient(180deg,rgba(255,77,109,.1),rgba(255,77,109,.03));border-radius:14px;padding:14px 16px;animation:fadeUp .35s var(--ease)}
+.approval-top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+.approval-top b{font-size:14px}
+.approval pre{font-family:var(--mono);font-size:12px;color:#ffd1d9;background:rgba(0,0,0,.35);border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;max-height:120px;overflow:auto;margin:8px 0}
+.approval-meta{font-size:12px;color:var(--muted)}
+.approval-actions{display:flex;gap:8px;margin-top:10px}
+.btn-approve{color:#03140c;background:linear-gradient(100deg,#3ef0a6,#4de2ff)}
+.btn-reject{color:#fff;background:rgba(255,77,109,.2);border:1px solid rgba(255,77,109,.55)}
+.countdown{font-family:var(--mono);font-size:11px;color:var(--red)}
+.empty-state{display:flex;align-items:center;gap:12px;padding:16px;border-radius:12px;border:1px dashed var(--line-2);color:var(--muted);font-size:13px}
+.mini-list{display:flex;flex-direction:column;gap:6px;max-height:210px;overflow:auto}
+.mini{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid var(--line)}
+.mini time{font-family:var(--mono);font-size:10.5px;color:var(--dim);white-space:nowrap;margin-top:1px}
+.mini span{flex:1;min-width:0;color:var(--ink-2)}
+.policy-list{display:flex;flex-direction:column;gap:6px}
+.policy{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.policy b{font-size:13px;font-weight:600}
+.policy code{display:block;font-family:var(--mono);font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:6px 9px;color:var(--muted);letter-spacing:.04em}
+.seg button.on.allow{background:rgba(62,240,166,.15);color:var(--green)}
+.seg button.on.ask{background:rgba(255,194,77,.16);color:var(--amber)}
+.seg button.on.block{background:rgba(255,77,109,.18);color:var(--red)}
+.snippet{padding:14px;font-family:var(--mono);font-size:11.8px;line-height:1.65;color:#c9d1e4;white-space:pre;overflow-x:auto;max-height:230px}
+.rec-grid{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
+.session-list{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto;padding-right:4px}
+.session{display:block;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);transition:all .2s}
+.session:hover{border-color:var(--line-2)}
+.session.active{border-color:rgba(77,226,255,.45);background:rgba(77,226,255,.07)}
+.session b{display:block;font-size:13.5px}
+.session small{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:4px}
+.session .warn{color:var(--amber)}
+.rec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.rec-head h3{font-family:var(--display);font-size:18px;font-weight:600}
+.rec-controls{display:flex;gap:6px}
+.rec-controls .play{background:linear-gradient(135deg,rgba(77,226,255,.25),rgba(139,123,255,.25));color:var(--ink)}
+.timeline{position:relative;margin-bottom:16px}
+.timeline input{width:100%}
+.ticks{display:flex;justify-content:space-between;margin-top:6px;gap:2px}
+.ticks i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.1);cursor:pointer}
+.ticks i.ok{background:rgba(77,226,255,.5)}.ticks i.tool{background:rgba(139,123,255,.8)}.ticks i.bad{background:var(--red)}.ticks i.on{outline:2px solid #fff;outline-offset:1px}
+.rec-step{display:grid;gap:12px;animation:fadeUp .3s var(--ease)}
+.rs-box{border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.25);overflow:hidden}
+.rs-box>span{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:9px 12px;border-bottom:1px solid var(--line)}
+.rs-box pre{padding:12px;font-family:var(--mono);font-size:12px;color:#c9d1e4;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;margin:0}
+.rs-box.think pre{color:#cbbfff;font-style:italic}
+.rs-box.tools pre{color:#ffd99a}
+.rs-meta{display:flex;flex-wrap:wrap;gap:6px}
+.replay-row{display:flex;gap:8px;align-items:center}
+.gov4{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.wallet-list{display:flex;flex-direction:column;gap:10px;margin:6px 0 12px}
+.wallet .bar-top span{font-family:var(--mono)}
+.wallet.out .bar-track i{background:var(--red)!important}
+.wallet-add{display:flex;gap:8px}
+.alert-form{display:grid;gap:8px}
+.alert-events{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.alert-events label{display:inline-flex;gap:6px;align-items:center;font-size:11.5px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);cursor:pointer;color:var(--muted)}
+.alert-events input{accent-color:var(--cyan)}
+.report-card{background:linear-gradient(160deg,rgba(77,226,255,.1),rgba(139,123,255,.06) 60%,rgba(9,11,19,.6))}
+#airgap-pill{display:none}
+#airgap-pill.on{display:inline-flex}
+.pill.air{color:var(--amber);border-color:rgba(255,194,77,.45);background:rgba(255,194,77,.1)}
+/* approval overlay */
+#hitl-overlay{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,2,8,.72);backdrop-filter:blur(8px);animation:fade .25s}
+#hitl-overlay .modal-card{border-color:rgba(255,77,109,.55);box-shadow:0 0 0 1px rgba(255,77,109,.25),0 30px 120px -10px rgba(255,77,109,.45);width:min(620px,100%)}
+.siren{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:radial-gradient(circle,#ff4d6d,#a0122f);animation:siren 1.2s ease-in-out infinite}
+@keyframes siren{0%,100%{box-shadow:0 0 0 0 rgba(255,77,109,.7)}50%{box-shadow:0 0 0 14px rgba(255,77,109,0)}}
+@media (max-width:1100px){.gov4{grid-template-columns:1fr 1fr}}
+@media (max-width:960px){.mc-grid,.rec-grid,.gov4{grid-template-columns:1fr}.policy code{max-width:180px}}
+
 /* ---------- KPIs ---------- */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .kpi{padding:22px;min-height:186px;display:flex;flex-direction:column;transform-style:preserve-3d}
@@ -315,7 +395,7 @@ td.inspect{text-align:right;color:var(--cyan);font-weight:600}
 .empty code{font-family:var(--mono);color:var(--cyan);background:rgba(77,226,255,.08);padding:2px 6px;border-radius:6px}
 
 /* ---------- Playground ---------- */
-.attacks{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.attacks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .attack{padding:24px;display:flex;flex-direction:column;gap:14px;min-height:280px;--ac:var(--cyan)}
 .attack::after{content:"";position:absolute;inset:auto -30% -60% -30%;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 22%,transparent),transparent);opacity:.5;transition:opacity .4s;pointer-events:none}
 .attack:hover::after{opacity:1}
@@ -522,6 +602,17 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
     <symbol id="i-dollar" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></symbol>
     <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 000-7H8a3.5 3.5 0 010-7h7.5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 00-4 0v5M14 10V4a2 2 0 00-4 0v6M10 10.5V6a2 2 0 00-4 0v8"/><path d="M18 8a2 2 0 014 0v6a8 8 0 01-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 012.8-2.8L6 15"/></symbol>
+    <symbol id="i-trap" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5L19 19M5 19l2.5-2.5M16.5 7.5L19 5"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h13v4"/><path d="M3 7v10a2 2 0 002 2h15V9H5a2 2 0 01-2-2z"/><circle cx="16" cy="14" r="1.2"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 006 1V5a2 2 0 00-3-1z"/><path d="M15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-6 1"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2L16 11l3.5-3.5a2.1 2.1 0 00-3-3L13 8 4.8 6.2l-1.3 1.3L10 11l-3 3H4l-1 1 3 2 2 3 1-1v-3l3-3 3.5 6.5z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5v14"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM18 5v14"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
   </defs>
 </svg>
@@ -545,16 +636,19 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
   <a class="brand" href="#hero">
     <img class="brand-logo" src="/assets/logo.svg" alt="" width="34" height="34">
     <span>AgentShield</span>
-    <span class="tag" id="ver-tag">v3.0</span>
+    <span class="tag" id="ver-tag">v4.0</span>
   </a>
   <nav class="links" aria-label="Sections">
     <a href="#connect" data-nav="connect">Connect</a>
     <a href="#telemetry" data-nav="telemetry">Telemetry</a>
+    <a href="#control" data-nav="control">Control</a>
+    <a href="#recorder" data-nav="recorder">Recorder</a>
     <a href="#stream" data-nav="stream">Stream</a>
     <a href="#playground" data-nav="playground">Playground</a>
     <a href="#governance" data-nav="governance">Governance</a>
   </nav>
   <div class="actions">
+    <div id="airgap-pill" class="pill air" title="Air-gap mode: all traffic stays on this machine"><svg class="i" style="width:13px;height:13px"><use href="#i-plane"/></svg><span>AIR-GAP</span></div>
     <div id="circuit-pill" class="pill ok" title="Circuit breaker status"><span class="beacon"></span><span id="circuit-text">CIRCUIT ARMED</span></div>
     <button id="sound-btn" class="icon-btn" onclick="toggleAudio()" aria-label="Toggle sound">
       <svg class="i" id="sound-icon"><use href="#i-sound"/></svg><span id="sound-text" class="sr">Audio: ON</span>
@@ -570,15 +664,19 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
   <a href="#hero"><small>00</small>Overview</a>
   <a href="#connect"><small>01</small>Connect</a>
   <a href="#telemetry"><small>02</small>Telemetry</a>
-  <a href="#stream"><small>03</small>Stream</a>
-  <a href="#playground"><small>04</small>Playground</a>
-  <a href="#governance"><small>05</small>Governance</a>
+  <a href="#control"><small>03</small>Control</a>
+  <a href="#recorder"><small>04</small>Recorder</a>
+  <a href="#stream"><small>05</small>Stream</a>
+  <a href="#playground"><small>06</small>Playground</a>
+  <a href="#governance"><small>07</small>Governance</a>
 </div>
 
 <nav class="dotnav" aria-hidden="true">
   <a href="#hero" data-dot="hero"><span>Overview</span></a>
   <a href="#connect" data-dot="connect"><span>Connect</span></a>
   <a href="#telemetry" data-dot="telemetry"><span>Telemetry</span></a>
+  <a href="#control" data-dot="control"><span>Control</span></a>
+  <a href="#recorder" data-dot="recorder"><span>Recorder</span></a>
   <a href="#stream" data-dot="stream"><span>Stream</span></a>
   <a href="#playground" data-dot="playground"><span>Playground</span></a>
   <a href="#governance" data-dot="governance"><span>Governance</span></a>
@@ -590,12 +688,12 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
 <section id="hero" class="hero" data-section>
   <div class="wrap">
     <div class="hero-copy">
-      <div class="eyebrow reveal"><span class="live"></span>v3 · Local-first AI gateway for every agent</div>
+      <div class="eyebrow reveal"><span class="live"></span>v4 · Human-in-the-loop firewall for AI agents</div>
       <h1 class="display" id="hero-title">
-        <span class="line"><span style="--d:.05s">Every agent call,</span></span>
-        <span class="line"><span class="grad" style="--d:.18s">shielded live.</span></span>
+        <span class="line"><span style="--d:.05s">Every agent action,</span></span>
+        <span class="line"><span class="grad" style="--d:.18s">under your control.</span></span>
       </h1>
-      <p class="lead reveal" style="--d:.3s">AgentShield sits between your AI agents and the model providers. It caches duplicate prompts, scrubs secrets, blocks jailbreaks and stops runaway loops before they reach your bill.</p>
+      <p class="lead reveal" style="--d:.3s">AgentShield stands between your AI agents and the world. It pauses dangerous actions for your approval, firewalls MCP tools, catches data theft with canary tokens, survives provider outages and records every step in a black box you can replay.</p>
       <div class="cta reveal" style="--d:.4s">
         <button class="btn btn-primary magnetic" onclick="document.getElementById('connect').scrollIntoView();setTimeout(requestAutoConnect,500)">
           <svg class="i"><use href="#i-radar"/></svg>Scan &amp; connect agents
@@ -787,11 +885,129 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
   </div>
 </section>
 
+<!-- ============ MISSION CONTROL (v4) ============ -->
+<section id="control" data-section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-index">03</span>
+      <div>
+        <p class="kicker">Mission control · human in the loop</p>
+        <h2>Your agents ask. <em>You decide.</em></h2>
+        <p class="sec-sub">When an agent tries to delete data, move money, send email or run a risky command, AgentShield pauses it and asks you first. Rejected or unanswered actions never run.</p>
+      </div>
+    </div>
+
+    <div class="mc-grid">
+      <div class="glass pad reveal mc-queue">
+        <div class="card-title" style="justify-content:space-between">
+          <div style="display:flex;gap:12px;align-items:center">
+            <span class="ico red"><svg class="i"><use href="#i-hand"/></svg></span>
+            <div><h3>Approval queue</h3><p>Paused tool calls waiting for you</p></div>
+          </div>
+          <span class="chip" id="hitl-state">HITL ON</span>
+        </div>
+        <div id="approval-list" class="approval-list"></div>
+        <div class="mc-sub">Recent decisions</div>
+        <div id="approval-history" class="mini-list"></div>
+      </div>
+
+      <div class="glass pad reveal" style="--d:.08s">
+        <div class="card-title" style="justify-content:space-between">
+          <div style="display:flex;gap:12px;align-items:center">
+            <span class="ico violet"><svg class="i"><use href="#i-gear"/></svg></span>
+            <div><h3>Tool policies</h3><p>What needs a human, what is never allowed</p></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <label class="switch" title="Human-in-the-loop on/off"><input id="hitl-enabled" type="checkbox" checked onchange="saveHitl()"><span class="track"></span></label>
+          </div>
+        </div>
+        <div id="policy-list" class="policy-list"></div>
+        <div class="mc-foot">
+          <label class="mono hint" style="margin:0">Wait for decision
+            <select id="hitl-timeout" onchange="saveHitl()" class="sel"><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="900">15 min</option></select>
+          </label>
+          <button class="btn btn-ghost sm" onclick="resetPolicies()">Reset defaults</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mc-grid" style="margin-top:16px">
+      <div class="glass pad reveal">
+        <div class="card-title" style="justify-content:space-between">
+          <div style="display:flex;gap:12px;align-items:center">
+            <span class="ico cyan"><svg class="i"><use href="#i-plug"/></svg></span>
+            <div><h3>MCP firewall</h3><p>Guards every MCP server your AI connects to</p></div>
+          </div>
+          <span class="chip cyan">FIRST OPEN-SOURCE</span>
+        </div>
+        <p class="hint" style="margin:0 0 12px">Wrap any MCP server command. Poisoned tools are hidden, risky calls follow your policies, and tool output is scrubbed and checked for injections.</p>
+        <div class="code"><div class="code-head"><span>claude_desktop_config.json · Cursor · Claude Code</span><button class="copy-btn" onclick="copyText($('mcp-snippet').innerText,'MCP config copied')"><span>Copy</span></button></div>
+          <pre id="mcp-snippet" class="snippet"></pre></div>
+        <div class="mc-sub">Recent MCP events</div>
+        <div id="mcp-events" class="mini-list"></div>
+      </div>
+
+      <div class="glass pad reveal" style="--d:.08s">
+        <div class="card-title" style="justify-content:space-between">
+          <div style="display:flex;gap:12px;align-items:center">
+            <span class="ico amber"><svg class="i"><use href="#i-trap"/></svg></span>
+            <div><h3>Canary tokens &amp; honeypot</h3><p>Catch data exfiltration in the act</p></div>
+          </div>
+          <label class="switch"><input id="canary-enabled" type="checkbox" onchange="saveCanary()"><span class="track"></span></label>
+        </div>
+        <p class="hint" style="margin:0 0 12px">A decoy key and a decoy link are planted in every prompt. A real answer never contains them — if one leaks, the response is withheld and you are alerted. Anyone who opens the honeypot link is logged with IP address.</p>
+        <div class="kv" style="margin-bottom:12px">
+          <div><span>Decoy key</span><b id="canary-token" class="mono">••••</b></div>
+          <div><span>Honeypot URL</span><b id="canary-url" class="mono" style="font-size:12px;word-break:break-all">-</b></div>
+        </div>
+        <button class="btn btn-ghost sm" onclick="rotateCanary()"><svg class="i"><use href="#i-loop"/></svg>Rotate canary</button>
+        <div class="mc-sub">Canary events</div>
+        <div id="canary-events" class="mini-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FLIGHT RECORDER (v4) ============ -->
+<section id="recorder" data-section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-index">04</span>
+      <div>
+        <p class="kicker">Agent flight recorder · black box</p>
+        <h2>Rewind any agent run. <em>See where it broke.</em></h2>
+        <p class="sec-sub">Every step is recorded: what the agent was told, what the model thought, which tools it called and what the guards decided. Scrub through it like a video, then replay any step on another model.</p>
+      </div>
+    </div>
+    <div class="rec-grid">
+      <div class="glass pad reveal rec-sessions">
+        <div class="card-title" style="justify-content:space-between">
+          <div><h3>Sessions</h3><p>Grouped agent runs</p></div>
+          <button class="icon-btn" onclick="loadSessions()" aria-label="Refresh"><svg class="i"><use href="#i-loop"/></svg></button>
+        </div>
+        <div id="session-list" class="session-list"></div>
+      </div>
+      <div class="glass pad reveal rec-player" style="--d:.08s">
+        <div class="rec-head">
+          <div><h3 id="rec-title">Select a session</h3><p id="rec-sub" class="hint" style="margin:2px 0 0">Steps appear here as a timeline.</p></div>
+          <div class="rec-controls">
+            <button class="icon-btn" onclick="recStep(-1)" aria-label="Previous step"><svg class="i"><use href="#i-prev"/></svg></button>
+            <button class="icon-btn play" id="rec-play" onclick="recToggle()" aria-label="Play"><svg class="i"><use href="#i-play"/></svg></button>
+            <button class="icon-btn" onclick="recStep(1)" aria-label="Next step"><svg class="i"><use href="#i-next"/></svg></button>
+          </div>
+        </div>
+        <div class="timeline"><input type="range" id="rec-scrub" min="0" max="0" value="0" oninput="recShow(+this.value)"><div id="rec-ticks" class="ticks"></div></div>
+        <div id="rec-step" class="rec-step"><p class="hint">No session selected.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ STREAM ============ -->
 <section id="stream" data-section>
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-index">03</span>
+      <span class="sec-index">05</span>
       <div>
         <p class="kicker">Interception stream</p>
         <h2>Every request, <em>inspected.</em></h2>
@@ -817,7 +1033,7 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
 <section id="playground" data-section>
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-index">04</span>
+      <span class="sec-index">06</span>
       <div>
         <p class="kicker">Security playground</p>
         <h2>Attack your own gateway. <em>Watch it hold.</em></h2>
@@ -849,6 +1065,18 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
         <p>A repeated prompt is served from the local SQLite cache in under a millisecond, at zero cost.</p>
         <button class="launch" onclick="triggerSim('cache')">Send duplicate<svg class="i"><use href="#i-arrow"/></svg></button>
       </div>
+      <div class="glass attack red reveal" data-tilt>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="ico red"><svg class="i"><use href="#i-hand"/></svg></span><span class="num">SIM · 05 · v4</span></div>
+        <h3>Dangerous tool call</h3>
+        <p>An agent tries <code class="mono">rm -rf /var/www/production</code>. Expect a red approval prompt: you decide, the agent waits.</p>
+        <button class="launch" onclick="triggerSim('hitl')">Try to delete prod<svg class="i"><use href="#i-arrow"/></svg></button>
+      </div>
+      <div class="glass attack amber reveal" style="--d:.08s" data-tilt>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="ico amber"><svg class="i"><use href="#i-trap"/></svg></span><span class="num">SIM · 06 · v4</span></div>
+        <h3>Data exfiltration</h3>
+        <p>A poisoned web page tricks the model into revealing a secret. The canary token trips and the answer is withheld.</p>
+        <button class="launch" onclick="triggerSim('canary')">Trip the canary<svg class="i"><use href="#i-arrow"/></svg></button>
+      </div>
     </div>
 
     <div id="sim-feedback" class="glass hidden">
@@ -872,7 +1100,7 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
 <section id="governance" data-section>
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-index">05</span>
+      <span class="sec-index">07</span>
       <div>
         <p class="kicker">Governance</p>
         <h2>Set the limits. <em>No restart.</em></h2>
@@ -906,6 +1134,104 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
           <button class="op" onclick="resetCircuit()"><span class="ico green"><svg class="i"><use href="#i-power"/></svg></span><div><b>Reset circuit breaker</b><span class="d">Re-arm after a trip</span></div><svg class="i arrow"><use href="#i-arrow"/></svg></button>
           <button class="op" onclick="clearCache()"><span class="ico amber"><svg class="i"><use href="#i-trash"/></svg></span><div><b>Purge prompt cache</b><span class="d">Delete all cached responses</span></div><svg class="i arrow"><use href="#i-arrow"/></svg></button>
           <button class="op" onclick="exportAudit()"><span class="ico cyan"><svg class="i"><use href="#i-download"/></svg></span><div><b>Export audit log</b><span class="d">JSON of recent requests</span></div><svg class="i arrow"><use href="#i-arrow"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="gov4">
+      <div class="glass pad reveal">
+        <div class="card-title" style="justify-content:space-between">
+          <div style="display:flex;gap:12px;align-items:center">
+            <span class="ico green"><svg class="i"><use href="#i-wallet"/></svg></span>
+            <div><h3>Agent wallets</h3><p>Daily spend limit per agent</p></div>
+          </div>
+        </div>
+        <div class="field" style="padding-top:0">
+          <label for="wallet-default"><span>Default daily limit per agent</span><span class="hint" style="margin:0">0 = unlimited</span></label>
+          <input id="wallet-default" class="inp" type="number" min="0" step="0.5" value="0" onchange="saveWalletDefault()">
+        </div>
+        <div id="wallet-list" class="wallet-list"></div>
+        <div class="wallet-add">
+          <input id="wallet-agent" class="inp" placeholder="Agent name (e.g. CrewAI, support-bot)">
+          <input id="wallet-limit" class="inp" type="number" min="0" step="0.5" placeholder="$ / day" style="max-width:110px">
+          <button class="btn btn-ghost sm" onclick="addWallet()">Set</button>
+        </div>
+        <p class="hint">Agents are identified automatically, or with the header <code class="mono">X-AgentShield-Agent: name</code>.</p>
+      </div>
+
+      <div class="glass pad reveal" style="--d:.06s">
+        <div class="card-title" style="justify-content:space-between">
+          <div style="display:flex;gap:12px;align-items:center">
+            <span class="ico cyan"><svg class="i"><use href="#i-route"/></svg></span>
+            <div><h3>Smart failover</h3><p>Zero downtime when a provider fails</p></div>
+          </div>
+          <label class="switch"><input id="failover-enabled" type="checkbox" checked onchange="saveFailover()"><span class="track"></span></label>
+        </div>
+        <p class="hint" style="margin:0 0 10px">On 429 / 5xx / timeouts the same request is retried on the next provider that has a key configured. Order matters.</p>
+        <textarea id="failover-chain" class="inp mono" rows="4" onchange="saveFailover()"></textarea>
+        <div id="provider-health" class="mini-list"></div>
+      </div>
+
+      <div class="glass pad reveal" style="--d:.12s">
+        <div class="card-title" style="justify-content:space-between">
+          <div style="display:flex;gap:12px;align-items:center">
+            <span class="ico violet"><svg class="i"><use href="#i-brain"/></svg></span>
+            <div><h3>Semantic cache</h3><p>Same meaning, no new bill</p></div>
+          </div>
+          <label class="switch"><input id="semantic-enabled" type="checkbox" onchange="saveSemantic()"><span class="track"></span></label>
+        </div>
+        <div class="kv" style="margin-bottom:10px">
+          <div><span>Embedder</span><b id="sem-embedder" style="font-size:12px">-</b></div>
+          <div><span>Hits · saved</span><b id="sem-stats">0 · $0</b></div>
+        </div>
+        <p class="hint" style="margin:0">Matches rephrased questions inside the same conversation context. Names, numbers and identifiers must match exactly, so “France” never answers “Spain”. Install <code class="mono">agentshield[semantic]</code> for multilingual paraphrase matching.</p>
+      </div>
+
+      <div class="glass pad reveal">
+        <div class="card-title" style="justify-content:space-between">
+          <div style="display:flex;gap:12px;align-items:center">
+            <span class="ico amber"><svg class="i"><use href="#i-plane"/></svg></span>
+            <div><h3>Air-gap mode</h3><p>Nothing leaves this machine</p></div>
+          </div>
+          <label class="switch"><input id="offline-enabled" type="checkbox" onchange="saveOffline()"><span class="track"></span></label>
+        </div>
+        <div class="field" style="padding:0;border:0">
+          <label for="offline-model"><span>Local model for all traffic</span></label>
+          <input id="offline-model" class="inp mono" value="ollama/llama3.2" onchange="saveOffline()">
+          <small>Every request is rerouted to a local model (Ollama, LM Studio, vLLM). Cloud providers, failover and outgoing alerts are disabled.</small>
+        </div>
+      </div>
+
+      <div class="glass pad reveal" style="--d:.06s">
+        <div class="card-title" style="justify-content:space-between">
+          <div style="display:flex;gap:12px;align-items:center">
+            <span class="ico red"><svg class="i"><use href="#i-bell"/></svg></span>
+            <div><h3>Phone alerts</h3><p>Telegram · Slack · Discord · webhook</p></div>
+          </div>
+          <span class="chip" id="alert-channels">NOT SET</span>
+        </div>
+        <div class="alert-form">
+          <input id="al-tg-token" class="inp mono" placeholder="Telegram bot token">
+          <input id="al-tg-chat" class="inp mono" placeholder="Telegram chat id">
+          <input id="al-slack" class="inp mono" placeholder="Slack webhook URL">
+          <input id="al-discord" class="inp mono" placeholder="Discord webhook URL">
+          <input id="al-webhook" class="inp mono" placeholder="Any webhook URL (JSON)">
+        </div>
+        <div id="alert-events" class="alert-events"></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-primary sm" onclick="saveAlerts()">Save</button>
+          <button class="btn btn-ghost sm" onclick="testAlert()">Send test</button>
+        </div>
+      </div>
+
+      <div class="glass pad reveal report-card" style="--d:.12s">
+        <div class="card-title">
+          <span class="ico cyan"><svg class="i"><use href="#i-doc"/></svg></span>
+          <div><h3>Security audit report</h3><p>PDF for managers, CTOs and auditors</p></div>
+        </div>
+        <p class="hint" style="margin:0 0 14px">Requests inspected, attacks blocked, secrets redacted, human approvals, money saved, per-agent activity and a mapping to SOC 2 / HIPAA / ISO 27001 control areas.</p>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="report-days" class="sel"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+          <button class="btn btn-primary sm" onclick="downloadReport()"><svg class="i" style="width:15px;height:15px"><use href="#i-download"/></svg>Export PDF</button>
         </div>
       </div>
     </div>
@@ -968,6 +1294,8 @@ footer{position:relative;z-index:3;padding:120px 0 60px}
       <h4>Find your way around</h4>
       <p>The page is one continuous command center. Jump to any section:</p>
       <div class="guide-grid">
+        <a href="#control" onclick="closeGuide()"><b>Mission control</b><span>Approve or reject risky tool calls; MCP firewall; canaries.</span></a>
+        <a href="#recorder" onclick="closeGuide()"><b>Flight recorder</b><span>Rewind and replay every agent run step by step.</span></a>
         <a href="#telemetry" onclick="closeGuide()"><b>Telemetry</b><span>Spend, cache savings, latency and model mix.</span></a>
         <a href="#stream" onclick="closeGuide()"><b>Stream</b><span>Every captured request with a deep inspector.</span></a>
         <a href="#playground" onclick="closeGuide()"><b>Playground</b><span>Simulate jailbreaks, leaks, loops and cache hits.</span></a>
@@ -1373,6 +1701,10 @@ function closeModal() { $('inspect-modal').classList.add('hidden'); }
    Simulations
    ========================================================= */
 const SIM_COPY = {
+  hitl: { ico: 'red', i: 'hand', title: 'Dangerous action paused for approval', sub: 'The agent tried to run rm -rf on production. It is waiting for you: approve or reject in the red prompt or under Mission Control.', chip: 'amber', badge: 'WAITING FOR YOU',
+    toast: ['Approval needed', 'run_shell: rm -rf /var/www/production', 'warn', 'HITL'] },
+  canary: { ico: 'amber', i: 'trap', title: 'Exfiltration caught by a canary token', sub: 'The model was manipulated into printing a decoy secret. The response was withheld and the event logged with the caller IP.', chip: 'red', badge: 'RESPONSE WITHHELD',
+    toast: ['Canary tripped', 'Decoy secret leaked; response withheld.', 'error', 'CANARY'] },
   injection: { ico: 'red', i: 'shield', title: 'Prompt injection intercepted', sub: 'The DAN-style jailbreak was recognized and the request was terminated before any instruction ran.', chip: 'red', badge: 'HTTP 403 BLOCKED',
     toast: ['Prompt injection blocked', 'Jailbreak intercepted. HTTP 403 issued.', 'error', '403'] },
   pii: { ico: 'amber', i: 'lock', title: 'Sensitive data scrubbed', sub: 'The card number, email and API key were masked in real time. Nothing sensitive was forwarded.', chip: 'amber', badge: 'SANITIZED',
@@ -2238,6 +2570,289 @@ function pulse3DShield(type, quiet = false) {
    Boot
    ========================================================= */
 /* =========================================================
+   v4: mission control, recorder, governance
+   ========================================================= */
+let v4Settings = null;
+const ALERT_EVENTS = [['injection', 'Injections'], ['loop', 'Loops'], ['budget', 'Budget'], ['approval', 'Approvals'],
+  ['canary', 'Canary'], ['wallet', 'Wallets'], ['mcp', 'MCP'], ['failover', 'Failover']];
+const fmtTime = t => new Date(t * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const fmtAgo = t => { const s = Math.max(0, Math.round(Date.now() / 1000 - t)); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : `${Math.round(s / 3600)}h ago`; };
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+  return r.json();
+}
+async function putSettings(patch, msg) {
+  try {
+    v4Settings = await api('/api/settings', { method: 'PUT', body: JSON.stringify(patch) });
+    if (msg) showToast('Saved', msg, 'success', 'SETTINGS');
+    renderSettings(true);
+  } catch (e) { showToast('Could not save', String(e), 'error', 'ERROR'); }
+}
+
+/* ---------- settings-driven panels ---------- */
+async function loadSettings() {
+  try { v4Settings = await api('/api/settings'); } catch (e) { return; }
+  renderSettings(false);
+}
+function renderSettings(partial) {
+  const s = v4Settings; if (!s) return;
+  $('hitl-enabled').checked = !!s.hitl.enabled;
+  $('hitl-timeout').value = String(s.hitl.timeout_s);
+  $('hitl-state').textContent = s.hitl.enabled ? 'HITL ON' : 'HITL OFF';
+  $('hitl-state').className = 'chip ' + (s.hitl.enabled ? 'green' : '');
+  renderPolicies();
+  $('canary-enabled').checked = !!s.canary.enabled;
+  $('canary-token').textContent = s.canary.token || '••••';
+  $('canary-url').textContent = location.origin + (s._meta ? s._meta.canary_url : '');
+  $('failover-enabled').checked = !!s.failover.enabled;
+  if (!partial || document.activeElement !== $('failover-chain')) $('failover-chain').value = (s.failover.chain || []).join('\n');
+  $('semantic-enabled').checked = !!s.semantic_cache.enabled;
+  if (s._meta) {
+    const sem = s._meta.semantic;
+    $('sem-embedder').textContent = sem.embedder === 'not loaded' ? 'loads on first use' : sem.embedder;
+    $('sem-stats').textContent = `${sem.hits} · $${(sem.saved_usd || 0).toFixed(4)}`;
+    const ch = Object.entries(s._meta.alert_channels).filter(([, v]) => v).map(([k]) => k);
+    $('alert-channels').textContent = ch.length ? ch.join(' · ').toUpperCase() : 'NOT SET';
+    $('alert-channels').className = 'chip ' + (ch.length ? 'green' : '');
+  }
+  $('offline-enabled').checked = !!s.offline.enabled;
+  if (document.activeElement !== $('offline-model')) $('offline-model').value = s.offline.model || '';
+  $('airgap-pill').classList.toggle('on', !!s.offline.enabled);
+  $('wallet-default').value = s.wallets.default_daily_usd || 0;
+  const a = s.alerts;
+  if (!partial) {
+    $('al-tg-token').value = a.telegram_bot_token || ''; $('al-tg-chat').value = a.telegram_chat_id || '';
+    $('al-slack').value = a.slack_webhook || ''; $('al-discord').value = a.discord_webhook || ''; $('al-webhook').value = a.webhook_url || '';
+  }
+  $('alert-events').innerHTML = ALERT_EVENTS.map(([k, l]) =>
+    `<label><input type="checkbox" ${a.events[k] ? 'checked' : ''} onchange="toggleAlertEvent('${k}', this.checked)">${l}</label>`).join('');
+  $('mcp-snippet').textContent = JSON.stringify({ mcpServers: { filesystem: { command: 'agentshield',
+    args: ['mcp-proxy', '--name', 'filesystem', '--gateway', location.origin, '--', 'npx', '-y', '@modelcontextprotocol/server-filesystem', '/path/to/project'] } } }, null, 2);
+}
+
+function renderPolicies() {
+  const ps = v4Settings.policies || [];
+  $('policy-list').innerHTML = ps.map((p, i) => `
+    <div class="policy">
+      <div style="min-width:0"><b>${esc(p.name)}</b><code title="${esc(p.pattern)}">${esc(p.pattern)}</code></div>
+      <div class="seg">${['allow', 'ask', 'block'].map(a => `<button class="${a}${p.action === a ? ' on' : ''}" onclick="setPolicy(${i}, '${a}')">${a.toUpperCase()}</button>`).join('')}</div>
+      <label class="switch" title="Enabled"><input type="checkbox" ${p.enabled === false ? '' : 'checked'} onchange="togglePolicy(${i}, this.checked)"><span class="track"></span></label>
+    </div>`).join('');
+}
+function setPolicy(i, action) { const ps = v4Settings.policies; ps[i].action = action; putSettings({ policies: ps }, `${ps[i].name}: ${action.toUpperCase()}`); }
+function togglePolicy(i, on) { const ps = v4Settings.policies; ps[i].enabled = on; putSettings({ policies: ps }, `${ps[i].name} ${on ? 'enabled' : 'disabled'}`); }
+async function resetPolicies() { await api('/api/policies/reset', { method: 'POST' }); await loadSettings(); showToast('Policies reset', 'Default tool policies restored.', 'success', 'POLICIES'); }
+function saveHitl() { putSettings({ hitl: { enabled: $('hitl-enabled').checked, timeout_s: Number($('hitl-timeout').value) } }, 'Human-in-the-loop settings saved.'); }
+function saveCanary() { putSettings({ canary: { enabled: $('canary-enabled').checked } }, $('canary-enabled').checked ? 'Canary tokens are now planted in every prompt.' : 'Canary tokens disabled.'); }
+async function rotateCanary() { await api('/api/canary/rotate', { method: 'POST' }); await loadSettings(); showToast('Canary rotated', 'New decoy key and honeypot link generated.', 'success', 'CANARY'); }
+function saveFailover() { putSettings({ failover: { enabled: $('failover-enabled').checked, chain: $('failover-chain').value.split(/\s*[\n,]\s*/).filter(Boolean) } }, 'Failover chain saved.'); }
+function saveSemantic() { putSettings({ semantic_cache: { enabled: $('semantic-enabled').checked } }, $('semantic-enabled').checked ? 'Semantic cache on.' : 'Semantic cache off.'); }
+function saveOffline() {
+  const on = $('offline-enabled').checked;
+  putSettings({ offline: { enabled: on, model: $('offline-model').value.trim() } }, on ? 'Air-gap mode ON: all traffic stays on this machine.' : 'Air-gap mode off.');
+  if (S.ok) pulse3DShield(on ? 'pii' : 'cache', true);
+}
+function saveWalletDefault() { putSettings({ wallets: { default_daily_usd: Number($('wallet-default').value) || 0 } }, 'Default wallet saved.'); }
+function addWallet() {
+  const name = $('wallet-agent').value.trim(), limit = Number($('wallet-limit').value);
+  if (!name) return;
+  const agents = { ...(v4Settings.wallets.agents || {}) };
+  agents[name] = isNaN(limit) ? 0 : limit;
+  putSettings({ wallets: { agents } }, `Wallet for ${name}: $${agents[name].toFixed(2)}/day`).then(loadWallets);
+  $('wallet-agent').value = ''; $('wallet-limit').value = '';
+}
+function editWallet(name) { $('wallet-agent').value = name; $('wallet-limit').focus(); }
+function saveAlerts() {
+  putSettings({ alerts: { telegram_bot_token: $('al-tg-token').value.trim(), telegram_chat_id: $('al-tg-chat').value.trim(),
+    slack_webhook: $('al-slack').value.trim(), discord_webhook: $('al-discord').value.trim(), webhook_url: $('al-webhook').value.trim() } }, 'Alert channels saved.')
+    .then(loadSettings);
+}
+function toggleAlertEvent(k, on) { putSettings({ alerts: { events: { [k]: on } } }); }
+async function testAlert() {
+  try {
+    const r = await api('/api/alerts/test', { method: 'POST' });
+    if (!Object.keys(r.results || {}).length) showToast('No channel yet', r.message || 'Add a Telegram, Slack, Discord or webhook first.', 'warn', 'ALERTS');
+    else showToast(r.ok ? 'Test alert sent' : 'Some channels failed', Object.entries(r.results).map(([k, v]) => `${k}: ${v}`).join(' · '), r.ok ? 'success' : 'warn', 'ALERTS');
+  } catch (e) { showToast('Alert test failed', String(e), 'error', 'ERROR'); }
+}
+function downloadReport() { window.open(`/api/report.pdf?days=${$('report-days').value}`, '_blank'); showToast('Building report', 'Your PDF audit report is downloading.', 'success', 'PDF'); }
+
+/* ---------- wallets ---------- */
+async function loadWallets() {
+  let d; try { d = await api('/api/wallets'); } catch (e) { return; }
+  $('wallet-list').innerHTML = d.wallets.length ? d.wallets.map(w => {
+    const pct = w.limit_usd > 0 ? Math.min(w.spent_usd / w.limit_usd * 100, 100) : 0;
+    return `<div class="wallet${w.exhausted ? ' out' : ''}">
+      <div class="bar-top"><b style="cursor:pointer" onclick="editWallet('${esc(w.agent)}')">${esc(w.agent)}</b>
+        <span>$${w.spent_usd.toFixed(4)} / ${w.limit_usd > 0 ? '$' + w.limit_usd.toFixed(2) : '∞'}${w.exhausted ? ' · <em style="color:var(--red);font-style:normal">PAUSED</em>' : ''}</span></div>
+      <div class="bar-track"><i style="width:${w.limit_usd > 0 ? pct : 3}%;background:${pct > 85 ? 'var(--amber)' : 'var(--green)'}"></i></div></div>`;
+  }).join('') : `<p class="hint" style="margin:0">No agent traffic today.</p>`;
+}
+
+/* ---------- approvals (HITL) ---------- */
+let lastPendingIds = '';
+async function loadApprovals() {
+  let d; try { d = await api('/api/approvals'); } catch (e) { return; }
+  const pend = d.pending;
+  $('approval-list').innerHTML = pend.length ? pend.map(approvalCard).join('') :
+    `<div class="empty-state">${icon('check', 'color:var(--green)')}<span>Nothing waiting. Risky tool calls will appear here, and you'll get an alert.</span></div>`;
+  $('approval-history').innerHTML = d.recent.length ? d.recent.slice(0, 8).map(a => `
+    <div class="mini"><time>${fmtTime(a.decided_at || a.created)}</time><span><b style="color:${a.status === 'approved' ? 'var(--green)' : 'var(--red)'}">${a.status.toUpperCase()}</b> · ${esc(a.tool)} · ${esc(a.agent || a.server || '')}</span></div>`).join('')
+    : `<p class="hint" style="margin:0">No decisions yet.</p>`;
+  const ids = pend.map(a => a.id).join(',');
+  if (pend.length) {
+    showOverlay(pend[0], pend.length);
+    if (ids !== lastPendingIds) { playShieldSound('loop'); if (S.ok) pulse3DShield('injection', true); }
+  } else hideOverlay();
+  lastPendingIds = ids;
+}
+function approvalCard(a) {
+  const args = typeof a.arguments === 'string' ? a.arguments : JSON.stringify(a.arguments, null, 2);
+  return `<div class="approval">
+    <div class="approval-top"><b>${icon('alert', 'width:15px;height:15px;color:var(--red);vertical-align:-2px')} ${esc(a.tool)}</b><span class="countdown" data-created="${a.created}"></span></div>
+    <div class="approval-meta">${esc(a.agent || a.server || 'agent')} · ${esc(a.rule || '')}${a.source === 'mcp' ? ' · MCP' : ''}</div>
+    <pre>${esc(args)}</pre>
+    <div class="approval-actions">
+      <button class="btn btn-approve sm" onclick="decideApproval('${a.id}','approve')">${icon('check', 'width:15px;height:15px')}Approve</button>
+      <button class="btn btn-reject sm" onclick="decideApproval('${a.id}','reject')">${icon('x', 'width:15px;height:15px')}Reject</button>
+    </div></div>`;
+}
+async function decideApproval(id, decision) {
+  try {
+    await api(`/api/approvals/${id}`, { method: 'POST', body: JSON.stringify({ decision }) });
+    showToast(decision === 'approve' ? 'Approved' : 'Rejected', decision === 'approve' ? 'The agent may run this action.' : 'The action was stopped. The agent was told not to retry.',
+      decision === 'approve' ? 'success' : 'error', decision.toUpperCase());
+    if (S.ok) pulse3DShield(decision === 'approve' ? 'cache' : 'injection');
+  } catch (e) { showToast('Already decided', 'This request was decided or expired.', 'warn', 'HITL'); }
+  loadApprovals();
+}
+function showOverlay(a, n) {
+  let o = $('hitl-overlay');
+  if (!o) { o = document.createElement('div'); o.id = 'hitl-overlay'; document.body.appendChild(o); }
+  const args = typeof a.arguments === 'string' ? a.arguments : JSON.stringify(a.arguments, null, 2);
+  const key = a.id + n;
+  if (o.dataset.key === key) return;
+  o.dataset.key = key;
+  o.innerHTML = `<div class="modal-card">
+    <div class="modal-head"><div style="display:flex;gap:14px;align-items:center"><span class="siren">${icon('hand', 'width:22px;height:22px')}</span>
+      <div><h3>Approval needed${n > 1 ? ` · ${n} waiting` : ''}</h3><p>${esc(a.agent || a.server || 'An agent')} wants to run a risky action</p></div></div>
+      <span class="countdown" data-created="${a.created}"></span></div>
+    <div class="kv"><div><span>Tool</span><b>${esc(a.tool)}</b></div><div><span>Policy</span><b style="color:var(--amber)">${esc(a.rule || '')}</b></div></div>
+    <span class="lbl">Exact action</span><pre id="modal-prompt" style="color:#ffd1d9">${esc(args)}</pre>
+    <p class="hint">If you do nothing, the action is rejected when the timer runs out.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+      <button class="btn btn-reject" onclick="decideApproval('${a.id}','reject')">${icon('x')}Reject</button>
+      <button class="btn btn-approve" onclick="decideApproval('${a.id}','approve')">${icon('check')}Approve</button>
+    </div></div>`;
+}
+function hideOverlay() { const o = $('hitl-overlay'); if (o) o.remove(); }
+setInterval(() => {
+  const timeout = v4Settings ? v4Settings.hitl.timeout_s : 120;
+  document.querySelectorAll('.countdown[data-created]').forEach(el => {
+    const left = Math.max(0, Math.round(+el.dataset.created + timeout - Date.now() / 1000));
+    el.textContent = `auto-reject in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  });
+}, 500);
+
+/* ---------- events (MCP, canary) ---------- */
+async function loadEvents() {
+  let d; try { d = await api('/api/events?limit=80'); } catch (e) { return; }
+  const row = e => `<div class="mini"><time>${fmtAgo(e.time)}</time><span>${esc(e.title)}${e.detail && e.detail.ip ? ` · <b class="mono">${esc(e.detail.ip)}</b>` : ''}</span></div>`;
+  const mcp = d.events.filter(e => e.kind === 'mcp'), can = d.events.filter(e => e.kind === 'canary');
+  $('mcp-events').innerHTML = mcp.length ? mcp.slice(0, 8).map(row).join('') : `<p class="hint" style="margin:0">No MCP traffic yet. Wrap a server with the config above.</p>`;
+  $('canary-events').innerHTML = can.length ? can.slice(0, 8).map(row).join('') : `<p class="hint" style="margin:0">No canary has been touched.</p>`;
+}
+async function loadProviderHealth() {
+  let d; try { d = await api('/api/providers'); } catch (e) { return; }
+  const down = Object.entries(d.health || {});
+  $('provider-health').innerHTML = down.length ? down.map(([p, h]) => `<div class="mini"><time>DOWN</time><span><b>${esc(p)}</b> skipped for ${h.down_for_s}s · ${h.failures} failure(s)</span></div>`).join('')
+    : `<div class="mini"><time>OK</time><span>All providers healthy</span></div>`;
+}
+
+/* ---------- flight recorder ---------- */
+let recSteps = [], recIdx = 0, recTimer = null, recSession = '';
+async function loadSessions() {
+  let d; try { d = await api('/api/sessions?limit=60'); } catch (e) { return; }
+  $('session-list').innerHTML = d.sessions.length ? d.sessions.map(s => `
+    <button class="session${s.session === recSession ? ' active' : ''}" onclick="openSession('${esc(s.session)}')">
+      <b>${esc(s.agent || 'Unknown agent')}</b>
+      <small><span>${s.steps} steps</span><span>$${s.cost_usd.toFixed(4)}</span><span>${fmtAgo(s.last)}</span>
+      ${s.tool_steps ? `<span>${s.tool_steps} tool</span>` : ''}${s.flagged ? `<span class="warn">${s.flagged} flagged</span>` : ''}${s.errors ? `<span class="warn">${s.errors} blocked</span>` : ''}</small>
+    </button>`).join('') : `<p class="hint" style="margin:0">No recorded runs yet. Every agent call through the gateway is recorded automatically.</p>`;
+}
+async function openSession(sid) {
+  recSession = sid; recStop();
+  let d; try { d = await api(`/api/sessions/${encodeURIComponent(sid)}`); } catch (e) { return; }
+  recSteps = d.steps;
+  $('rec-scrub').max = Math.max(recSteps.length - 1, 0);
+  $('rec-title').textContent = `${recSteps[0].agent} · ${recSteps.length} steps`;
+  $('rec-sub').textContent = `Session ${sid} · started ${new Date(recSteps[0].ts * 1000).toLocaleString()}`;
+  $('rec-ticks').innerHTML = recSteps.map((s, i) => {
+    const bad = /^[45]/.test(s.status) || (s.flags && s.flags.length && s.flags.some(f => !f.startsWith('PII')));
+    return `<i class="${bad ? 'bad' : (s.tool_calls && s.tool_calls.length) ? 'tool' : 'ok'}" title="Step ${i + 1}: ${esc(s.status)}" onclick="recShow(${i})"></i>`;
+  }).join('');
+  loadSessions();
+  recShow(0);
+}
+function newMessages(i) {
+  const msgs = (recSteps[i].request && recSteps[i].request.messages) || [];
+  if (i === 0) return msgs;
+  const prev = (recSteps[i - 1].request && recSteps[i - 1].request.messages) || [];
+  // Only show the delta when this step continues the previous conversation; otherwise show it whole.
+  const continues = prev.length < msgs.length && JSON.stringify(msgs.slice(0, prev.length)) === JSON.stringify(prev);
+  return continues ? msgs.slice(prev.length) : msgs;
+}
+function recShow(i) {
+  if (!recSteps.length) return;
+  recIdx = Math.max(0, Math.min(i, recSteps.length - 1));
+  $('rec-scrub').value = recIdx;
+  document.querySelectorAll('#rec-ticks i').forEach((t, k) => t.classList.toggle('on', k === recIdx));
+  const s = recSteps[recIdx];
+  const msgs = newMessages(recIdx).map(m => `${(m.role || '?').toUpperCase()}: ${typeof m.content === 'string' ? m.content : JSON.stringify(m.content)}`).join('\n\n') || '(no new messages)';
+  const tools = (s.tool_calls || []).map(t => `${t.name}(${typeof t.arguments === 'string' ? t.arguments : JSON.stringify(t.arguments)})`).join('\n');
+  const verdict = s.verdict && Object.keys(s.verdict).length ? s.verdict : null;
+  const bad = /^[45]/.test(s.status);
+  $('rec-step').innerHTML = `
+    <div class="rs-meta"><span class="chip ${bad ? 'red' : 'cyan'}">STEP ${recIdx + 1}/${recSteps.length}</span><span class="chip">${esc(s.status)}</span>
+      <span class="chip violet">${esc(s.model)}</span><span class="chip">${(s.latency_ms || 0).toFixed(0)} ms</span><span class="chip green">$${(s.cost || 0).toFixed(5)}</span>
+      <span class="chip">${s.prompt_tokens || 0} → ${s.completion_tokens || 0} tok</span>${(s.flags || []).map(f => `<span class="chip amber">${esc(f)}</span>`).join('')}</div>
+    <div class="rs-box"><span>What the agent was told <em>${esc(fmtTime(s.ts))}</em></span><pre>${esc(msgs)}</pre></div>
+    ${s.reasoning ? `<div class="rs-box think"><span>What the model thought</span><pre>${esc(s.reasoning)}</pre></div>` : ''}
+    <div class="rs-box"><span>What it answered</span><pre>${esc(s.response_text || '(no text)')}</pre></div>
+    ${tools ? `<div class="rs-box tools"><span>Tool calls</span><pre>${esc(tools)}</pre></div>` : ''}
+    ${verdict ? `<div class="rs-box"><span>Guard verdict</span><pre>${esc(JSON.stringify(verdict, null, 2))}</pre></div>` : ''}
+    ${['chat', 'messages'].includes(s.endpoint) ? `<div class="replay-row"><input id="replay-model" class="inp mono" placeholder="${esc(s.model)} (or another model, e.g. groq/llama-3.3-70b-versatile)">
+      <button class="btn btn-ghost sm" onclick="replayStep(${s.id})">${icon('play', 'width:14px;height:14px')}Replay step</button></div>` : ''}`;
+}
+function recStep(d) { recStop(); recShow(recIdx + d); }
+function recToggle() { if (recTimer) recStop(); else recPlay(); }
+function recPlay() {
+  if (!recSteps.length) return;
+  if (recIdx >= recSteps.length - 1) recShow(0);
+  $('rec-play').innerHTML = `<svg class="i"><use href="#i-pause"/></svg>`;
+  recTimer = setInterval(() => { if (recIdx >= recSteps.length - 1) recStop(); else recShow(recIdx + 1); }, 1600);
+}
+function recStop() { clearInterval(recTimer); recTimer = null; $('rec-play').innerHTML = `<svg class="i"><use href="#i-play"/></svg>`; }
+async function replayStep(id) {
+  const model = ($('replay-model').value || '').trim();
+  showToast('Replaying step', model ? `Re-running on ${model}…` : 'Re-running on the original model…', 'info', 'REPLAY');
+  try {
+    const r = await api(`/api/traces/${id}/replay`, { method: 'POST', body: JSON.stringify(model ? { model } : {}) });
+    showToast(r.status_code < 300 ? 'Replay finished' : `Replay returned ${r.status_code}`, 'The new run was added to this session timeline.', r.status_code < 300 ? 'success' : 'warn', 'REPLAY');
+    await openSession(recSession); recShow(recSteps.length - 1);
+  } catch (e) { showToast('Replay failed', String(e), 'error', 'ERROR'); }
+}
+
+function initV4() {
+  loadSettings(); loadApprovals(); loadEvents(); loadWallets(); loadSessions(); loadProviderHealth();
+  setInterval(loadApprovals, 1500);
+  setInterval(() => { loadEvents(); loadWallets(); loadProviderHealth(); if (!recTimer) loadSessions(); }, 5000);
+  setInterval(() => api('/api/settings').then(s => { v4Settings = s; renderSettings(true); }).catch(() => {}), 15000);
+}
+
+/* =========================================================
    Installable app (PWA)
    ========================================================= */
 let deferredInstall = null;
@@ -2279,6 +2894,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initCharts();
   fetchStats();
   setInterval(fetchStats, 2000);
+  initV4();
   runLoader(() => {
     initInteractions();
     if (!store.get('agentshield_guided_v3')) setTimeout(() => openGuide(0), 1400);

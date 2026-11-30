@@ -6,9 +6,9 @@ AgentShield is a security gateway: it scrubs secrets, blocks prompt injections a
 
 | Version | Supported |
 | :------ | :-------- |
-| 3.0.x   | ✅ Security fixes |
-| 2.0.x   | ⚠️ Critical fixes only — please upgrade |
-| < 2.0   | ❌ Not supported |
+| 4.0.x   | ✅ Security fixes |
+| 3.0.x   | ⚠️ Critical fixes only — please upgrade |
+| < 3.0   | ❌ Not supported |
 
 ## Reporting a vulnerability
 
@@ -28,6 +28,8 @@ We aim to acknowledge reports within 3 days and to ship a fix or mitigation for 
 - Requests routed to an unintended provider, or provider keys exposed to clients
 - Cross-site scripting or other injection in the dashboard
 - Anything that lets a remote party use the gateway when it is bound to `127.0.0.1`
+- Ways to make a dangerous tool call bypass the human-in-the-loop guard or the MCP firewall
+- Approvals that can be decided by anyone other than the dashboard user
 
 ## Out of scope
 

@@ -149,9 +149,11 @@ def gw(tmp_path, monkeypatch):
     for k in ("OPENAI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     upstream = Upstream()
-    cfg = ShieldConfig(cache_db_path=str(tmp_path / "c.db"), telemetry_db_path=str(tmp_path / "t.db"), max_requests_per_minute=1000)
+    cfg = ShieldConfig(cache_db_path=str(tmp_path / "c.db"), telemetry_db_path=str(tmp_path / "t.db"), max_requests_per_minute=1000,
+                       settings_path=str(tmp_path / "s.json"), recorder_db_path=str(tmp_path / "r.db"),
+                       semantic_db_path=str(tmp_path / "sem.db"))
     app = create_app(cfg, transport=httpx.MockTransport(upstream))
-    return TestClient(app), upstream
+    return TestClient(app, base_url="http://localhost"), upstream
 
 
 def _chat(client, content, **extra):
@@ -173,7 +175,8 @@ def test_chat_forwards_then_caches(gw):
     assert len(up.calls) == 1
 
     stats = client.get("/api/stats").json()
-    assert stats["version"] == "3.0.0"
+    from agentshield import __version__
+    assert stats["version"] == __version__
     assert stats["telemetry"]["recent_requests"][0]["agent"] == "OpenAI Python SDK"
 
 

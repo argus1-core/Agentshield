@@ -2,24 +2,25 @@
 
 <img src="agentshield/ui/assets/logo.svg" alt="AgentShield logo" width="120" height="120">
 
-# AgentShield 3.0
+# AgentShield 4.0
 
-### The local-first gateway & firewall for every AI agent
+### The human-in-the-loop firewall for AI agents
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-3.0.0-cyan.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-4.0.0-cyan.svg)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-brightgreen.svg)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Tests-25_passing-success.svg)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-58_passing-success.svg)](tests/)
+[![MCP](https://img.shields.io/badge/MCP-firewall-ff4d6d.svg)](#-whats-new-in-40)
 [![Integrations](https://img.shields.io/badge/Integrations-49-violet.svg)](#-works-with-every-agent)
 [![Providers](https://img.shields.io/badge/Providers-15-orange.svg)](#-multi-provider-routing)
 
-**Cache duplicate prompts, scrub secrets, block jailbreaks and stop runaway agent loops — for CrewAI, LangGraph, Claude Code, Cline, n8n and 40+ more — with one base URL and zero code changes.**
+**Approve risky agent actions from your phone, firewall MCP servers, catch data theft with canary tokens, survive provider outages and replay every agent run — for CrewAI, LangGraph, Claude Code, Cline, n8n and 40+ more. One base URL, zero code changes, 100% local.**
 
 <a href="https://github.com/argus1-core/Agentshield/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white"></a>
 <a href="https://github.com/argus1-core/Agentshield/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/Download-macOS-000000?style=for-the-badge&logo=apple&logoColor=white"></a>
 <a href="https://github.com/argus1-core/Agentshield/releases/latest"><img alt="Download for Linux" src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black"></a>
 
-[Download](#-download) • [What's new](#-whats-new-in-30) • [Quickstart](#-quickstart) • [Integrations](#-works-with-every-agent) • [Providers](#-multi-provider-routing) • [Dashboard](#-immersive-3d-dashboard) • [CLI](#-cli)
+[Download](#-download) • [What's new in 4.0](#-whats-new-in-40) • [Quickstart](#-quickstart) • [Integrations](#-works-with-every-agent) • [Providers](#-multi-provider-routing) • [Dashboard](#-immersive-3d-dashboard) • [CLI](#-cli)
 
 </div>
 
@@ -60,7 +61,7 @@ No Python needed — grab the app for your system from the **[latest release](ht
 | **Windows 10 / 11** | `AgentShield-Windows-x64.zip` | Unzip → double-click **AgentShield.exe** |
 | **macOS** (Apple Silicon) | `AgentShield-macOS-arm64.zip` | Unzip → right-click **AgentShield** → *Open* |
 | **Linux** x64 | `AgentShield-Linux-x64.tar.gz` | Extract → `./AgentShield` |
-| **Python 3.10+** | `agentshield-3.0.0-py3-none-any.whl` | `pip install agentshield-*.whl` → `agentshield app` |
+| **Python 3.10+** | `agentshield-4.0.0-py3-none-any.whl` | `pip install agentshield-*.whl` → `agentshield app` |
 
 The gateway starts and the dashboard opens in its own app window. In Chrome or Edge, click **Install app** in the dashboard to pin AgentShield to your Start menu, Dock or desktop with its icon — it then runs like a native app.
 
@@ -77,6 +78,63 @@ python scripts/make_icons.py                         # regenerate icons from the
 
 Releases are built automatically by [`.github/workflows/release.yml`](.github/workflows/release.yml) when a `v*` tag is pushed.
 </details>
+
+---
+
+## 🛰️ What's new in 4.0
+
+AgentShield 4 turns the gateway into a **control plane for what agents *do***, not only what they say.
+
+| Feature | What it does |
+| :--- | :--- |
+| **✋ Human-in-the-loop tool guard** | When a model asks to run `rm -rf`, `DROP TABLE`, `transfer_funds`, `send_email`, `git push --force`, `terraform destroy`… AgentShield **pauses the request** and shows a red *Approve / Reject* prompt in the dashboard (and on your phone). Rejected or unanswered calls never reach the agent — the model gets a clear "rejected by a human" message instead. Works for OpenAI `tool_calls` and Anthropic `tool_use`, streaming included. 9 editable policies: **allow / ask / block**. |
+| **🛡️ MCP firewall** | `agentshield mcp-proxy -- <any MCP server>` sits between Claude Desktop / Claude Code / Cursor and an MCP server. Hides **poisoned tools** (hidden `<IMPORTANT>` instructions, credential paths, exfiltration URLs), applies your tool policies to every `tools/call`, redacts secrets in tool output and flags prompt injections before the model reads them. |
+| **🧠 Semantic cache** | Answers a rephrased question from cache — "How do I reset my password?" ≈ "How can I reset my password please?" — at $0. An **entity guard** refuses hits whose names, numbers or identifiers differ ("France" never answers "Spain"). Built-in n-gram embedder; `pip install agentshield[semantic]` adds a multilingual model. |
+| **⚡ Smart failover** | On 429 / 5xx / timeouts the same request is retried on the next healthy provider (default chain Groq → Gemini → DeepSeek). Failed providers cool down so later calls skip them. Your code doesn't change. |
+| **📄 Audit report (PDF)** | One click exports a PDF for managers and auditors: requests inspected, threats blocked, secrets redacted, human approvals, money saved, per-agent activity, daily chart and a mapping to SOC 2 / HIPAA / ISO 27001 control areas. Also `agentshield report`. |
+| **✈️ Agent flight recorder** | A black box for every agent run: what the agent was told, what the model thought (reasoning), what it answered, which tools it called and what the guards decided. **Scrub the timeline like a video**, then **replay any step** on the same or another model. |
+| **📲 Phone alerts** | Telegram, Slack, Discord or any webhook: injections blocked, loops stopped, budget at 80 / 95 / 100 %, approvals needed, canaries tripped, wallets exhausted, MCP blocks. De-duplicated so a runaway agent can't spam you. |
+| **💳 Agent wallets** | A daily dollar limit per agent (`research: $1`, `coder: $5`). When one runs out only that agent is paused — the rest of your fleet keeps working. |
+| **✈️ Air-gap mode** | One switch reroutes every request to a local model (Ollama, LM Studio, vLLM) and blocks cloud providers, failover and outgoing alerts. Nothing leaves the machine. |
+| **🪤 Canary tokens & honeypot** | Plants a decoy API key and a decoy link in prompts. A real answer never contains them — if the model is tricked into leaking one, the response is **withheld** and you're alerted; anyone opening the honeypot link is logged with IP and user agent. |
+
+```
+                    ┌────────────────────────── AgentShield 4 ──────────────────────────┐
+ agent ──request──► │ air-gap → PII scrub → injection guard → canary check → cache /    │ ──► provider
+                    │ semantic cache → wallet → budget & loop breaker → failover        │      (or next
+ agent ◄─response── │ ◄─ tool-call review (allow / ask human / block) ◄─ canary leak ◄─ │ ◄──  healthy one)
+                    └──────────── flight recorder · alerts · audit report ──────────────┘
+ MCP client ◄──► agentshield mcp-proxy ◄──► MCP server     (tool policies, poisoned-tool filter, output scrubbing)
+```
+
+### Try it in 60 seconds
+
+```bash
+agentshield app                       # dashboard opens
+# Playground → "Dangerous tool call"  → approve/reject the red prompt
+# Playground → "Data exfiltration"    → watch the canary trip
+# Governance → Export PDF             → audit report
+```
+
+**MCP firewall for Claude Desktop** (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "agentshield",
+      "args": ["mcp-proxy", "--name", "filesystem", "--",
+               "npx", "-y", "@modelcontextprotocol/server-filesystem", "/path/to/project"]
+    }
+  }
+}
+```
+
+**Name your agents** so wallets, the recorder and alerts can tell them apart:
+
+```python
+client = OpenAI(base_url="http://127.0.0.1:8765/v1", default_headers={"X-AgentShield-Agent": "research-bot"})
+```
 
 ---
 
@@ -202,6 +260,8 @@ Unprefixed models go to `--upstream` (default OpenAI) using the client's own `Au
 
 ```bash
 agentshield app                                         # start + open the dashboard window
+agentshield mcp-proxy -- npx -y <mcp-server> ...        # run an MCP server behind the MCP firewall
+agentshield report --days 30                            # export the PDF audit report
 agentshield start --budget 15 --rpm 120 --port 8765    # start the gateway (headless)
 agentshield start --upstream https://api.groq.com/openai/v1
 agentshield providers                                   # which provider keys are set
@@ -254,7 +314,7 @@ Response headers: `X-AgentShield-Cache` (`HIT` / `MISS` / `BYPASS`), `X-AgentShi
 
 ```bash
 pip install -e . pytest
-pytest -v        # 25 tests: cache, circuit, security, routing, streaming, Anthropic, attribution
+pytest -v        # 58 tests: HITL, MCP firewall, failover, semantic cache, wallets, canary, recorder, PDF, routing, streaming…
 ```
 
 The gateway tests run against a mocked upstream (`httpx.MockTransport`), so no API keys are needed.

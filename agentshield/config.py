@@ -29,6 +29,9 @@ class ShieldConfig(BaseModel):
     # Telemetry & UI
     enable_web_dashboard: bool = Field(default=True, description="Expose /dashboard web UI")
     telemetry_db_path: str = Field(default="~/.agentshield/telemetry.db", description="Path to SQLite telemetry DB")
+    settings_path: str = Field(default="~/.agentshield/settings.json", description="Runtime settings (policies, alerts, wallets...)")
+    recorder_db_path: str = Field(default="~/.agentshield/recorder.db", description="Agent flight recorder DB")
+    semantic_db_path: str = Field(default="~/.agentshield/semantic.db", description="Semantic cache DB")
 
     @classmethod
     def from_env(cls) -> "ShieldConfig":

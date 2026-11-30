@@ -117,6 +117,36 @@ def cmd_stats(args):
 
     console.print(table)
 
+def cmd_mcp_proxy(args):
+    from agentshield.mcp.firewall import MCPFirewall, run_stdio_proxy
+    command = [c for c in args.command_line if c != "--"]
+    if not command:
+        print("usage: agentshield mcp-proxy [--name NAME] [--gateway URL] -- <mcp server command...>", file=sys.stderr)
+        sys.exit(2)
+    fw = MCPFirewall(server_name=args.name or command[-1].replace("\\", "/").split("/")[-1], gateway=args.gateway, ask_timeout=args.timeout)
+    sys.exit(run_stdio_proxy(command, fw))
+
+
+def cmd_report(args):
+    out = args.out or f"agentshield-audit-{time.strftime('%Y%m%d')}.pdf"
+    try:
+        r = httpx.get(f"{args.gateway.rstrip('/')}/api/report.pdf", params={"days": args.days}, timeout=30.0)
+        r.raise_for_status()
+        pdf = r.content
+    except Exception:
+        from agentshield.cache.engine import PromptCache
+        from agentshield.cache.semantic import SemanticCache
+        from agentshield.events import EventLog
+        from agentshield.firewall.circuit import CircuitBreaker
+        from agentshield.reports.data import report_data
+        from agentshield.reports.pdf import build_audit_report
+        console.print("[yellow]Gateway not reachable; building the report from local data.[/yellow]")
+        pdf = build_audit_report(report_data(CircuitBreaker(), PromptCache(), SemanticCache(), EventLog(), args.days))
+    with open(out, "wb") as f:
+        f.write(pdf)
+    console.print(f"[green]Audit report written:[/green] {out} ({len(pdf):,} bytes)")
+
+
 def cmd_providers(args):
     from agentshield.providers import provider_status
     print_banner()
@@ -220,6 +250,19 @@ def main():
     p_start.add_argument("--no-guard", action="store_true", help="Disable injection firewall")
     p_start.add_argument("--rpm", type=int, default=60, help="Max requests per minute (default: 60)")
 
+    # mcp-proxy
+    p_mcp = subparsers.add_parser("mcp-proxy", help="Run an MCP server behind the AgentShield MCP firewall (stdio)")
+    p_mcp.add_argument("--name", default="", help="Display name for the MCP server")
+    p_mcp.add_argument("--gateway", default="http://127.0.0.1:8765", help="Running AgentShield gateway (approvals/events)")
+    p_mcp.add_argument("--timeout", type=float, default=120.0, help="Seconds to wait for a human approval")
+    p_mcp.add_argument("command_line", nargs=argparse.REMAINDER, help="-- followed by the MCP server command")
+
+    # report
+    p_rep = subparsers.add_parser("report", help="Export the security audit report as PDF")
+    p_rep.add_argument("--days", type=int, default=30)
+    p_rep.add_argument("--out", default="")
+    p_rep.add_argument("--gateway", default="http://127.0.0.1:8765")
+
     # app
     p_app = subparsers.add_parser("app", help="Start the gateway and open the dashboard in an app window")
     p_app.add_argument("--port", type=int, default=8765)
@@ -252,6 +295,10 @@ def main():
         cmd_start(args)
     elif args.command == "stats":
         cmd_stats(args)
+    elif args.command == "mcp-proxy":
+        cmd_mcp_proxy(args)
+    elif args.command == "report":
+        cmd_report(args)
     elif args.command == "app":
         from agentshield.app import main as app_main
         app_main(["--port", str(args.port)] + (["--no-browser"] if args.no_browser else []))
