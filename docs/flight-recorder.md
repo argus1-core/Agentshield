@@ -9,7 +9,7 @@ The black box for agents. Every call through the gateway is stored as a **step**
 
 ## Sessions
 
-Steps are grouped into sessions — one agent run. AgentShield uses `X-AgentShield-Session` when the client sends it, otherwise a fingerprint of agent + system prompt + first user message (agents resend the conversation each turn, so a run stays together).
+Steps are grouped into sessions — one agent run. Custos uses `X-Custos-Session` when the client sends it, otherwise a fingerprint of agent + system prompt + first user message (agents resend the conversation each turn, so a run stays together).
 
 ## Replay
 
@@ -19,4 +19,4 @@ In **Recorder**, pick a session and scrub the timeline (or press play). Each tic
 
 ## Storage
 
-`~/.agentshield/recorder.db` (SQLite). Large fields are capped at ~120 KB per step. Clear with `DELETE /api/sessions`. The recorder stores redacted content only — but treat the file like any log containing prompts.
+`~/.custos/recorder.db` (SQLite). Large fields are capped at ~120 KB per step. Clear with `DELETE /api/sessions`. The recorder stores redacted content only — but treat the file like any log containing prompts.

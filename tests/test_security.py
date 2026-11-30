@@ -1,6 +1,6 @@
 import pytest
-from agentshield.security.pii import PIIScrubber
-from agentshield.security.injection import InjectionGuard
+from custos.security.pii import PIIScrubber
+from custos.security.injection import InjectionGuard
 
 def test_pii_scrubber():
     scrubber = PIIScrubber()

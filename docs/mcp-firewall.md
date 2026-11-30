@@ -1,16 +1,16 @@
 # MCP firewall
 
-MCP servers give AI clients tools — and a new attack surface: tool descriptions can carry hidden instructions ("tool poisoning"), and tool output can carry prompt injections or leak secrets. `agentshield mcp-proxy` wraps any **stdio** MCP server and inspects every JSON-RPC message.
+MCP servers give AI clients tools — and a new attack surface: tool descriptions can carry hidden instructions ("tool poisoning"), and tool output can carry prompt injections or leak secrets. `custos mcp-proxy` wraps any **stdio** MCP server and inspects every JSON-RPC message.
 
 ## Setup
 
-Replace the server command in your client config with `agentshield mcp-proxy … -- <original command>`:
+Replace the server command in your client config with `custos mcp-proxy … -- <original command>`:
 
 ```json
 {
   "mcpServers": {
     "filesystem": {
-      "command": "agentshield",
+      "command": "custos",
       "args": ["mcp-proxy", "--name", "filesystem", "--",
                "npx", "-y", "@modelcontextprotocol/server-filesystem", "/path/to/project"]
     }
@@ -18,7 +18,7 @@ Replace the server command in your client config with `agentshield mcp-proxy …
 }
 ```
 
-Works with Claude Desktop, Claude Code (`claude mcp add`), Cursor, Cline and any client that launches stdio servers. Keep the gateway running (`agentshield app`) so approvals and events reach the dashboard.
+Works with Claude Desktop, Claude Code (`claude mcp add`), Cursor, Cline and any client that launches stdio servers. Keep the gateway running (`custos app`) so approvals and events reach the dashboard.
 
 ## What it does
 
@@ -33,7 +33,7 @@ Every intervention appears under **Control → MCP firewall** and can trigger an
 ## Options
 
 ```
-agentshield mcp-proxy [--name NAME] [--gateway http://127.0.0.1:8765] [--timeout 120] [--token TOKEN] -- <command...>
+custos mcp-proxy [--name NAME] [--gateway http://127.0.0.1:8765] [--timeout 120] [--token TOKEN] -- <command...>
 ```
 
 - If the gateway can't be reached, **ask** becomes **block** (fail closed).

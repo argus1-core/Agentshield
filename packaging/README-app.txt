@@ -1,14 +1,14 @@
-AgentShield - local-first gateway & firewall for every AI agent
+Custos - local-first gateway & firewall for every AI agent
 ================================================================
 
 START
-  Windows : double-click AgentShield.exe
+  Windows : double-click Custos.exe
             (first run: if SmartScreen appears, click "More info" > "Run anyway")
-  macOS   : right-click AgentShield > Open  (first run only, the app is not notarized)
-  Linux   : ./AgentShield
+  macOS   : right-click Custos > Open  (first run only, the app is not notarized)
+  Linux   : ./Custos
 
 A console window shows the gateway addresses and the dashboard opens in its
-own app window. Keep the console open while you use AgentShield; close it to stop.
+own app window. Keep the console open while you use Custos; close it to stop.
 
 CONNECT YOUR AGENTS
   OpenAI-compatible tools : base URL  http://127.0.0.1:8765/v1
@@ -22,7 +22,7 @@ PROVIDER KEYS (optional)
   then use models like  groq/llama-3.3-70b-versatile
 
 INSTALL AS AN APP
-  In the dashboard click "Install app" (Chrome / Edge) to pin AgentShield
+  In the dashboard click "Install app" (Chrome / Edge) to pin Custos
   to your Start menu, Dock or desktop.
 
-Docs: https://github.com/argus1-core/Agentshield
+Docs: https://github.com/argus1-core/Custos

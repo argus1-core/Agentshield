@@ -3,7 +3,7 @@
 **Governance → Security audit report → Export PDF**, or:
 
 ```bash
-agentshield report --days 30 --out audit.pdf     # uses the running gateway, or local data if it is stopped
+custos report --days 30 --out audit.pdf     # uses the running gateway, or local data if it is stopped
 curl -o audit.pdf "http://127.0.0.1:8765/api/report.pdf?days=30"
 ```
 

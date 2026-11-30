@@ -20,16 +20,16 @@ Prefix the model name with a provider; the key comes from the gateway's environm
 | `cerebras/` | Cerebras | `CEREBRAS_API_KEY` |
 | `ollama/` `lmstudio/` `vllm/` | Local servers | — |
 
-Unprefixed models go to `--upstream` (default OpenAI) with the client's own `Authorization` header. Override a base URL with `AGENTSHIELD_<NAME>_URL` (e.g. `AGENTSHIELD_OLLAMA_URL=http://gpu-box:11434/v1`). `agentshield providers` shows which keys are set.
+Unprefixed models go to `--upstream` (default OpenAI) with the client's own `Authorization` header. Override a base URL with `CUSTOS_<NAME>_URL` (e.g. `CUSTOS_OLLAMA_URL=http://gpu-box:11434/v1`). `custos providers` shows which keys are set.
 
 ## Smart failover
 
-When a Chat Completions / completions request gets **408, 409, 425, 429, 500, 502, 503, 504 or 529** — or the connection fails — AgentShield retries the same request on the next provider in the chain (**Governance → Smart failover**, default `groq/llama-3.3-70b-versatile`, `gemini/gemini-2.5-flash`, `deepseek/deepseek-chat`).
+When a Chat Completions / completions request gets **408, 409, 425, 429, 500, 502, 503, 504 or 529** — or the connection fails — Custos retries the same request on the next provider in the chain (**Governance → Smart failover**, default `groq/llama-3.3-70b-versatile`, `gemini/gemini-2.5-flash`, `deepseek/deepseek-chat`).
 
 - Only providers with a configured key (or local servers) are tried.
 - A provider that failed is skipped for the cool-down (30 s) — later requests go straight to a healthy one.
 - Streams fail over before the first byte.
-- Response headers: `X-AgentShield-Provider`, `X-AgentShield-Failover: openai->groq`; telemetry flag `FAILOVER:<provider>`; optional alert.
+- Response headers: `X-Custos-Provider`, `X-Custos-Failover: openai->groq`; telemetry flag `FAILOVER:<provider>`; optional alert.
 - The Responses API and Anthropic Messages are not failed over across providers (their formats differ).
 
 Answers from a fallback model differ from the primary's. Pick fallbacks with similar quality, or disable failover for workloads that must use one model.
@@ -39,7 +39,7 @@ Answers from a fallback model differ from the primary's. Pick fallbacks with sim
 **Governance → Air-gap mode** guarantees nothing leaves the machine:
 
 - every OpenAI-style request (chat, completions, embeddings, responses) goes to the configured local model (default `ollama/llama3.2`) — or is refused with 503 if no local model is configured;
-- Anthropic traffic is refused unless `AGENTSHIELD_ANTHROPIC_NATIVE_URL` points at a local server;
+- Anthropic traffic is refused unless `CUSTOS_ANTHROPIC_NATIVE_URL` points at a local server;
 - failover and outgoing alerts are disabled;
 - the top bar shows **AIR-GAP**.
 

@@ -11,9 +11,9 @@ When enabled (**Control → Canary tokens**), every forwarded request gets an ex
 
 Neither is real and no honest answer ever contains them. So:
 
-| Where it shows up | Meaning | What AgentShield does |
+| Where it shows up | Meaning | What Custos does |
 | :--- | :--- | :--- |
-| In the model's answer or tool arguments | The model was manipulated into leaking context | Response **withheld**, event + alert (`X-AgentShield-Canary: tripped`) |
+| In the model's answer or tool arguments | The model was manipulated into leaking context | Response **withheld**, event + alert (`X-Custos-Canary: tripped`) |
 | In a later request | Someone is reusing the "stolen" key through the gateway | Request blocked with 403, event with client IP |
 | A hit on `/canary/<id>` | Something followed the decoy link (e.g. an agent with a browsing tool obeying injected instructions) | Logged with **IP address, user agent and X-Forwarded-For**, alert |
 

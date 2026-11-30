@@ -3,14 +3,14 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentshield-gateway"
-version = "5.0.0"
+name = "custos-ai"
+version = "6.0.0"
 description = "Local-first AI agent firewall: human-in-the-loop tool approval, MCP firewall, semantic cache, failover, canary tokens, flight recorder and audit reports"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [
-    { name = "AgentShield Core Team", email = "hello@agentshield.dev" }
+    { name = "Custos Core Team", email = "hello@custos.dev" }
 ]
 keywords = [
     "ai", "agents", "llm", "proxy", "observability", 
@@ -52,15 +52,16 @@ dev = [
 ]
 
 [project.scripts]
-agentshield = "agentshield.cli:main"
-agentshield-app = "agentshield.app:main"
+custos = "custos.cli:main"
+custos-app = "custos.app:main"
+agentshield = "custos.cli:main"          # legacy command name (AgentShield)
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["agentshield*"]
+include = ["custos*"]
 
 [tool.setuptools.package-data]
-agentshield = ["ui/*.html", "ui/*.css", "ui/*.js", "ui/*.webmanifest", "ui/assets/*"]
+custos = ["ui/*.html", "ui/*.css", "ui/*.js", "ui/*.webmanifest", "ui/assets/*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

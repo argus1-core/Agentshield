@@ -30,11 +30,11 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            asset: AgentShield-Windows-x64.zip
+            asset: Custos-Windows-x64.zip
           - os: macos-latest
-            asset: AgentShield-macOS-arm64.zip
+            asset: Custos-macOS-arm64.zip
           - os: ubuntu-latest
-            asset: AgentShield-Linux-x64.tar.gz
+            asset: Custos-Linux-x64.tar.gz
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -45,21 +45,21 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install . "pyinstaller>=6.10"
-          pyinstaller packaging/agentshield.spec --noconfirm
+          pyinstaller packaging/custos.spec --noconfirm
       - name: Package (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force release | Out-Null
-          Copy-Item dist/AgentShield.exe release/
+          Copy-Item dist/Custos.exe release/
           Copy-Item packaging/README-app.txt release/README.txt
           Compress-Archive -Path release/* -DestinationPath ${{ matrix.asset }}
       - name: Package (macOS / Linux)
         if: runner.os != 'Windows'
         run: |
           mkdir -p release
-          cp dist/AgentShield release/
-          chmod +x release/AgentShield
+          cp dist/Custos release/
+          chmod +x release/Custos
           cp packaging/README-app.txt release/README.txt
           if [ "${{ runner.os }}" = "macOS" ]; then (cd release && zip -r ../${{ matrix.asset }} .); else tar -czf ${{ matrix.asset }} -C release .; fi
       - uses: actions/upload-artifact@v4
@@ -102,11 +102,11 @@ jobs:
             echo ""
             echo "| Platform | File |"
             echo "| :-- | :-- |"
-            echo "| Windows 10/11 | **AgentShield-Windows-x64.zip** → unzip → double-click \`AgentShield.exe\` |"
-            echo "| macOS (Apple Silicon) | **AgentShield-macOS-arm64.zip** → unzip → right-click \`AgentShield\` → Open |"
-            echo "| Linux x64 | **AgentShield-Linux-x64.tar.gz** → extract → \`./AgentShield\` |"
-            echo "| Python | \`pip install agentshield_gateway-*.whl\` (or \`pip install agentshield-gateway\`) → \`agentshield app\` |"
-            echo "| Docker | \`docker run -p 127.0.0.1:8765:8765 -e AGENTSHIELD_TOKEN=change-me ghcr.io/${{ github.repository_owner }}/agentshield:${GITHUB_REF_NAME#v}\` |"
+            echo "| Windows 10/11 | **Custos-Windows-x64.zip** → unzip → double-click \`Custos.exe\` |"
+            echo "| macOS (Apple Silicon) | **Custos-macOS-arm64.zip** → unzip → right-click \`Custos\` → Open |"
+            echo "| Linux x64 | **Custos-Linux-x64.tar.gz** → extract → \`./Custos\` |"
+            echo "| Python | \`pip install custos_ai-*.whl\` (or \`pip install custos-ai\`) → \`custos app\` |"
+            echo "| Docker | \`docker run -p 127.0.0.1:8765:8765 -e CUSTOS_TOKEN=change-me ghcr.io/${{ github.repository_owner }}/custos:${GITHUB_REF_NAME#v}\` |"
             echo ""
             echo "The dashboard opens as its own app window. In Chrome/Edge you can also click **Install app** to pin it like a native app."
             echo ""
@@ -114,13 +114,13 @@ jobs:
           } > body.md
       - uses: softprops/action-gh-release@v2
         with:
-          name: AgentShield ${{ github.ref_name }}
+          name: Custos ${{ github.ref_name }}
           body_path: body.md
           files: artifacts/*
 
   pypi:
     # Trusted publishing: no token needed. One-time setup on pypi.org:
-    #   Account -> Publishing -> add pending publisher: project "agentshield-gateway",
+    #   Account -> Publishing -> add pending publisher: project "custos-ai",
     #   owner/repo of this repository, workflow "release.yml", environment "pypi".
     # Then set the repository variable PYPI_PUBLISH=true.
     needs: [publish]

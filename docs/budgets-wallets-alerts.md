@@ -11,10 +11,10 @@
 A daily spend limit per agent (**Governance → Agent wallets**):
 
 - a default limit for every agent (0 = unlimited) and per-agent overrides;
-- when an agent's spend today reaches its limit, only that agent gets `429 agentshield_wallet_exhausted`; others keep running;
+- when an agent's spend today reaches its limit, only that agent gets `429 custos_wallet_exhausted`; others keep running;
 - wallets reset at local midnight.
 
-Agents are identified automatically or via `X-AgentShield-Agent`.
+Agents are identified automatically or via `X-Custos-Agent`.
 
 ## Alerts
 
@@ -31,9 +31,9 @@ Agents are identified automatically or via `X-AgentShield-Agent`.
 | MCP | 🛡️ Hid poisoned MCP tool / blocked MCP tool |
 | Failover | ⚡ openai → groq (off by default) |
 
-The same event is sent at most once per minute. **Send test** checks every channel. Alerts are not sent in air-gap mode. Tokens and webhooks are stored only in `~/.agentshield/settings.json` and are masked in the dashboard.
+The same event is sent at most once per minute. **Send test** checks every channel. Alerts are not sent in air-gap mode. Tokens and webhooks are stored only in `~/.custos/settings.json` and are masked in the dashboard.
 
 ### Telegram in two minutes
 1. Message **@BotFather** → `/newbot` → copy the bot token.
 2. Send any message to your new bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`.
-3. Paste both into AgentShield → **Save** → **Send test**.
+3. Paste both into Custos → **Save** → **Send test**.

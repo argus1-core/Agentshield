@@ -7,8 +7,8 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from agentshield.config import ShieldConfig
-from agentshield.proxy.server import create_app
+from custos.config import ShieldConfig
+from custos.proxy.server import create_app
 
 TOOLS = [{"type": "function", "name": "run_shell", "parameters": {"type": "object"}}]
 
@@ -75,7 +75,7 @@ def decide(gw, decision):
 
 def test_responses_basic_redaction_and_recording(env):
     client, up, gw = env
-    r = client.post("/v1/responses", headers={"X-AgentShield-Session": "resp-run", "User-Agent": "OpenAI/Python 1.0"},
+    r = client.post("/v1/responses", headers={"X-Custos-Session": "resp-run", "User-Agent": "OpenAI/Python 1.0"},
                     json={"model": "gpt-4o", "instructions": "Be brief.",
                           "input": [{"role": "user", "content": [{"type": "input_text", "text": "mail ceo@corp.com a summary"}]}]})
     assert r.status_code == 200 and r.json()["output"][0]["content"][0]["text"] == "done"
@@ -97,7 +97,7 @@ def test_responses_hitl_reject(env):
     decide(gw, "reject")
     r = client.post("/v1/responses", json={"model": "gpt-4o", "tools": TOOLS, "input": "clean up"})
     data = r.json()
-    assert r.headers["x-agentshield-tool-review"] == "rejected"
+    assert r.headers["x-custos-tool-review"] == "rejected"
     assert not [o for o in data["output"] if o["type"] == "function_call"]
     assert "rejected by a human reviewer" in data["output_text"]
 
@@ -116,7 +116,7 @@ def test_responses_stream_buffered_and_rewritten(env):
     decide(gw, "reject")
     with client.stream("POST", "/v1/responses", json={"model": "gpt-4o", "stream": True, "tools": TOOLS, "input": "x"}) as s:
         body = b"".join(s.iter_bytes()).decode()
-    assert "response.completed" in body and "AgentShield" in body and "DROP TABLE" not in body
+    assert "response.completed" in body and "Custos" in body and "DROP TABLE" not in body
 
 
 def test_responses_stream_plain_usage(env):
@@ -133,13 +133,13 @@ def test_token_protects_dashboard_and_api(tmp_path, monkeypatch):
     client, up, gw = make(tmp_path, monkeypatch, host="0.0.0.0", token="s3cret-token")
     assert client.get("/health").status_code == 200                       # public
     assert client.get("/api/stats").status_code == 401
-    assert client.get("/api/stats", headers={"X-AgentShield-Token": "s3cret-token"}).status_code == 200
+    assert client.get("/api/stats", headers={"X-Custos-Token": "s3cret-token"}).status_code == 200
     page = client.get("/dashboard")
     assert page.status_code == 401 and "Access token" in page.text          # sign-in page
     assert client.post("/login", data={"token": "wrong"}, follow_redirects=False).status_code == 401
     login = client.get("/dashboard?token=s3cret-token", follow_redirects=False)
-    assert login.status_code == 303 and "agentshield_token" in login.headers["set-cookie"]
-    client.cookies.set("agentshield_token", "s3cret-token")
+    assert login.status_code == 303 and "custos_token" in login.headers["set-cookie"]
+    client.cookies.set("custos_token", "s3cret-token")
     assert client.get("/api/stats").status_code == 200
     assert client.get("/dashboard").status_code == 200
 

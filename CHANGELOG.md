@@ -1,5 +1,25 @@
 # Changelog
 
+## 6.0.0 — AgentShield is now **Custos**
+
+*Quis custodiet ipsos custodes?* — Custos (Latin: guardian) watches your AI agents.
+
+### Changed (renamed)
+- Project, app, dashboard and docs: **Custos** (repository `argus1-core/Custos`).
+- Python package `custos`, distribution **`custos-ai`**, commands `custos` and `custos-app`.
+- Environment variables `CUSTOS_*`, headers `X-Custos-*`, error types `custos_*`, data folder `~/.custos`.
+- Docker image `ghcr.io/<owner>/custos`; release assets `Custos-<OS>.zip/.tar.gz`.
+- New banner and dashboard tagline: *Who watches your AI agents?*
+
+### Kept for compatibility
+- The `agentshield` command still works (alias of `custos`).
+- `AGENTSHIELD_*` environment variables and `X-AgentShield-*` request headers are still read.
+- On first start, `~/.agentshield` is copied to `~/.custos`; the old folder is left untouched.
+- The MCP firewall prints the migration notice to stderr so the stdio protocol stays clean.
+
+### Fixed
+- Docker image: the data directory is created and owned by the non-root user (5.0.0's container could not write its databases).
+
 ## 5.0.0 — complete edition
 
 ### Added

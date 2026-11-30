@@ -1,23 +1,23 @@
-# docker compose up -d   ->  dashboard at http://localhost:8765/dashboard?token=<AGENTSHIELD_TOKEN>
+# docker compose up -d   ->  dashboard at http://localhost:8765/dashboard?token=<CUSTOS_TOKEN>
 services:
-  agentshield:
-    image: ghcr.io/argus1-core/agentshield:latest
+  custos:
+    image: ghcr.io/argus1-core/custos:latest
     # build: .            # or build from source
     ports:
       - "127.0.0.1:8765:8765"
     environment:
-      AGENTSHIELD_TOKEN: ${AGENTSHIELD_TOKEN:?set AGENTSHIELD_TOKEN in .env or your shell}
+      CUSTOS_TOKEN: ${CUSTOS_TOKEN:?set CUSTOS_TOKEN in .env or your shell}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       # Ollama running on the host machine:
-      AGENTSHIELD_OLLAMA_URL: http://host.docker.internal:11434/v1
+      CUSTOS_OLLAMA_URL: http://host.docker.internal:11434/v1
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - agentshield-data:/home/agentshield/.agentshield
+      - custos-data:/home/custos/.custos
     restart: unless-stopped
 
 volumes:
-  agentshield-data:
+  custos-data:

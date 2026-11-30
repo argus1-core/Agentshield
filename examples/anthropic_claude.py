@@ -1,4 +1,4 @@
-"""Anthropic SDK through AgentShield's native /v1/messages endpoint.
+"""Anthropic SDK through Custos's native /v1/messages endpoint.
 
     pip install anthropic
     python examples/anthropic_claude.py
@@ -10,7 +10,7 @@ import os
 from anthropic import Anthropic
 
 client = Anthropic(base_url="http://127.0.0.1:8765", api_key=os.getenv("ANTHROPIC_API_KEY", "gateway-key"),
-                   default_headers={"X-AgentShield-Agent": "claude-demo"})
+                   default_headers={"X-Custos-Agent": "claude-demo"})
 
 with client.messages.stream(
     model="claude-sonnet-4-5",
@@ -19,4 +19,4 @@ with client.messages.stream(
 ) as stream:
     for text in stream.text_stream:
         print(text, end="", flush=True)
-print("\n\nStreamed through AgentShield: PII scrubbed, injection-checked, costed and recorded.")
+print("\n\nStreamed through Custos: PII scrubbed, injection-checked, costed and recorded.")

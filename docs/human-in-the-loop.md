@@ -1,6 +1,6 @@
 # Human-in-the-loop tool guard
 
-Agents act through **tool calls** that the model emits. AgentShield inspects every tool call in the model's response *before* the agent receives it.
+Agents act through **tool calls** that the model emits. Custos inspects every tool call in the model's response *before* the agent receives it.
 
 ## How it works
 
@@ -27,11 +27,11 @@ Streaming responses that offer tools are buffered while they are reviewed (Gover
 | Opens permissions | ask | `chmod 777`, `icacls … everyone` |
 | Destroys cloud resources | ask | `terraform destroy`, `kubectl delete`, `aws … delete` |
 
-Change any policy to allow / ask / block or disable it in **Control → Tool policies**. Patterns are case-insensitive regular expressions stored in `~/.agentshield/settings.json` (`policies`). **Reset defaults** restores the list.
+Change any policy to allow / ask / block or disable it in **Control → Tool policies**. Patterns are case-insensitive regular expressions stored in `~/.custos/settings.json` (`policies`). **Reset defaults** restores the list.
 
 ## Timeouts
 
-**Wait for decision** (1–15 min) sets how long a request is held. Make sure your client's HTTP timeout is longer (the OpenAI SDK default is 10 minutes). On timeout the action is rejected — AgentShield fails closed.
+**Wait for decision** (1–15 min) sets how long a request is held. Make sure your client's HTTP timeout is longer (the OpenAI SDK default is 10 minutes). On timeout the action is rejected — Custos fails closed.
 
 ## Approving from your phone
 
@@ -40,11 +40,11 @@ Configure [alerts](budgets-wallets-alerts.md#alerts): every approval request is 
 ## What the agent sees when rejected
 
 ```
-[AgentShield] The tool call `run_shell` was rejected by a human reviewer (policy: Destructive shell command).
+[Custos] The tool call `run_shell` was rejected by a human reviewer (policy: Destructive shell command).
 Do not retry this action. Tell the user what you intended to do and ask how they want to proceed.
 ```
 
-Response header `X-AgentShield-Tool-Review: allow | approved | rejected | expired`.
+Response header `X-Custos-Tool-Review: allow | approved | rejected | expired`.
 
 ## Limits
 

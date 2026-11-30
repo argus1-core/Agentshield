@@ -1,6 +1,6 @@
-# AgentShield documentation
+# Custos documentation
 
-AgentShield is a local gateway that sits between AI agents and model providers. It decides what agents may *say* (PII scrubbing, injection guard), what they may *do* (human approval of risky tool calls, MCP firewall) and what they may *spend* (budgets, wallets, caching) — and records all of it.
+Custos is a local gateway that sits between AI agents and model providers. It decides what agents may *say* (PII scrubbing, injection guard), what they may *do* (human approval of risky tool calls, MCP firewall) and what they may *spend* (budgets, wallets, caching) — and records all of it.
 
 ## Start here
 - [Getting started](getting-started.md) — install (app, pip, Docker), first request, dashboard tour

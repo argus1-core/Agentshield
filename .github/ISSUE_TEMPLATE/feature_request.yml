@@ -11,7 +11,7 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: What would you like AgentShield to do?
+      label: What would you like Custos to do?
   - type: input
     id: integration
     attributes:

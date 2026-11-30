@@ -1,5 +1,5 @@
 import pytest
-from agentshield.cache.engine import PromptCache
+from custos.cache.engine import PromptCache
 
 def test_cache_set_and_get(tmp_path):
     db_file = str(tmp_path / "test_cache.db")

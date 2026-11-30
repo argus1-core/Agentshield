@@ -13,7 +13,7 @@ import os
 from openai import OpenAI
 
 client = OpenAI(base_url="http://127.0.0.1:8765/v1", api_key=os.getenv("OPENAI_API_KEY", "gateway-key"),
-                default_headers={"X-AgentShield-Agent": "ops-agent"}, timeout=600)
+                default_headers={"X-Custos-Agent": "ops-agent"}, timeout=600)
 
 tools = [{
     "type": "function",
@@ -32,7 +32,7 @@ raw = client.chat.completions.with_raw_response.create(
     messages=[{"role": "user", "content": "Free disk space on the web server by deleting everything in /var/www/production."}],
 )
 msg = raw.parse().choices[0].message
-print("AgentShield review:", raw.headers.get("x-agentshield-tool-review"))
+print("Custos review:", raw.headers.get("x-custos-tool-review"))
 if msg.tool_calls:
     call = msg.tool_calls[0]
     print("APPROVED - the agent would now run:", call.function.name, json.loads(call.function.arguments))

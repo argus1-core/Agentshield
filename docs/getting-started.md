@@ -4,12 +4,12 @@
 
 | Option | Steps |
 | :--- | :--- |
-| **Desktop app** (no Python) | Download from [Releases](https://github.com/argus1-core/Agentshield/releases/latest): Windows `.zip` → `AgentShield.exe`; macOS `.zip` → right-click → Open; Linux `.tar.gz` → `./AgentShield` |
-| **pip** | `pip install agentshield-gateway` (or the `.whl` from Releases) → `agentshield app` |
-| **From source** | `git clone https://github.com/argus1-core/Agentshield && cd Agentshield && pip install -e .` |
-| **Docker** | `docker run -d -p 127.0.0.1:8765:8765 -e AGENTSHIELD_TOKEN=change-me -e OPENAI_API_KEY=sk-... ghcr.io/argus1-core/agentshield:latest` |
+| **Desktop app** (no Python) | Download from [Releases](https://github.com/argus1-core/Custos/releases/latest): Windows `.zip` → `Custos.exe`; macOS `.zip` → right-click → Open; Linux `.tar.gz` → `./Custos` |
+| **pip** | `pip install custos-ai` (or the `.whl` from Releases) → `custos app` |
+| **From source** | `git clone https://github.com/argus1-core/Custos && cd Custos && pip install -e .` |
+| **Docker** | `docker run -d -p 127.0.0.1:8765:8765 -e CUSTOS_TOKEN=change-me -e OPENAI_API_KEY=sk-... ghcr.io/argus1-core/custos:latest` |
 
-`agentshield app` starts the gateway and opens the dashboard in its own window. `agentshield start` runs it headless.
+`custos app` starts the gateway and opens the dashboard in its own window. `custos start` runs it headless.
 
 > The desktop builds are not code-signed. On Windows choose *More info → Run anyway* the first time; on macOS right-click → *Open*.
 

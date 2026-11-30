@@ -1,18 +1,18 @@
 """
-Render the AgentShield logo to PNG / ICO assets with Pillow.
+Render the Custos logo to PNG / ICO assets with Pillow.
 
     python scripts/make_icons.py
 
-Produces (in agentshield/ui/assets/):
+Produces (in custos/ui/assets/):
   icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png,
-  favicon.ico, agentshield.ico (Windows executable icon), social-preview.png
+  favicon.ico, custos.ico (Windows executable icon), social-preview.png
 The drawing mirrors logo.svg (512-unit coordinate space).
 """
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
-OUT = Path(__file__).resolve().parent.parent / "agentshield" / "ui" / "assets"
+OUT = Path(__file__).resolve().parent.parent / "custos" / "ui" / "assets"
 SS = 4  # supersampling factor
 
 CYAN, VIOLET, PINK = (77, 226, 255), (139, 123, 255), (255, 122, 217)
@@ -162,14 +162,14 @@ def social_preview():
         return ImageFont.load_default()
 
     d = ImageDraw.Draw(img)
-    d.text((90, 150), "AgentShield", font=font(96), fill=(238, 241, 248))
-    d.text((94, 270), "The local-first gateway & firewall", font=font(40, False), fill=(195, 201, 216))
-    d.text((94, 322), "for every AI agent", font=font(40, False), fill=(195, 201, 216))
-    chips = ["Streaming", "15 providers", "49 integrations", "Loop breaker"]
+    d.text((90, 130), "Custos", font=font(104), fill=(238, 241, 248))
+    d.text((96, 262), "Who watches your AI agents?", font=font(42, False), fill=(195, 201, 216))
+    d.text((96, 320), "Quis custodiet ipsos custodes?", font=font(26, False), fill=(139, 123, 255))
+    chips = ["Human-in-the-loop", "MCP firewall", "Flight recorder", "50 integrations"]
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ld = ImageDraw.Draw(layer)
     x = 94
-    f = font(22)
+    f = font(20)
     for c in chips:
         w = ld.textlength(c, font=f) + 32
         ld.rounded_rectangle((x, 420, x + w, 462), radius=21, outline=CYAN + (230,), width=2, fill=CYAN + (28,))
@@ -177,7 +177,7 @@ def social_preview():
         x += w + 10
     img = Image.alpha_composite(img, layer)
     d = ImageDraw.Draw(img)
-    d.text((94, 530), "v3.0  ·  github.com/argus1-core/Agentshield", font=font(24, False), fill=(138, 147, 168))
+    d.text((94, 530), "v6.0  ·  open source  ·  github.com/argus1-core/Custos", font=font(24, False), fill=(138, 147, 168))
     return img.convert("RGB")
 
 
@@ -188,7 +188,7 @@ def main():
     draw_logo(192).save(OUT / "icon-192.png")
     draw_logo(180, rounded=False).save(OUT / "apple-touch-icon.png")
     draw_logo(512, rounded=False, pad=0.1).save(OUT / "icon-maskable-512.png")
-    draw_logo(256).save(OUT / "agentshield.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    draw_logo(256).save(OUT / "custos.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     draw_logo(64).save(OUT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
     social_preview().save(OUT / "social-preview.png", optimize=True)
     for f in sorted(OUT.iterdir()):

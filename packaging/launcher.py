@@ -1,7 +1,7 @@
-"""PyInstaller entry point for the standalone AgentShield app."""
+"""PyInstaller entry point for the standalone Custos app."""
 import multiprocessing
 
-from agentshield.app import main
+from custos.app import main
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()

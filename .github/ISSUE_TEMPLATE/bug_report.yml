@@ -8,7 +8,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: AgentShield version
+      label: Custos version
       description: From http://127.0.0.1:8765/health or the dashboard top bar
       placeholder: "5.0.0"
     validations:
@@ -35,7 +35,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      placeholder: "1. agentshield start  2. send ...  3. ..."
+      placeholder: "1. custos start  2. send ...  3. ..."
   - type: textarea
     id: logs
     attributes:

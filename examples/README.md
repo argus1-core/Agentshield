@@ -3,7 +3,7 @@
 Start the gateway first:
 
 ```bash
-agentshield app          # or: agentshield start
+custos app          # or: custos start
 ```
 
 | File | Shows |

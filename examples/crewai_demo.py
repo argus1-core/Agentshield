@@ -5,7 +5,7 @@
 
 Uses the plain OpenAI SDK to imitate a stuck CrewAI / LangGraph / AutoGen
 agent that keeps sending the same thought. After a few identical requests
-AgentShield trips the circuit (HTTP 429) and sends an alert. Re-arm it under
+Custos trips the circuit (HTTP 429) and sends an alert. Re-arm it under
 Governance > Reset circuit breaker.
 
 Note: when the first call succeeds, identical repeats are answered from the
@@ -21,7 +21,7 @@ import os
 from openai import APIStatusError, OpenAI
 
 client = OpenAI(base_url="http://127.0.0.1:8765/v1", api_key=os.getenv("OPENAI_API_KEY", "gateway-key"),
-                default_headers={"X-AgentShield-Agent": "stuck-crew"}, max_retries=0)
+                default_headers={"X-Custos-Agent": "stuck-crew"}, max_retries=0)
 
 thought = [{"role": "user", "content": "Thought: I should check the weather again before deciding. Action: get_weather"}]
 for step in range(1, 9):
@@ -31,5 +31,5 @@ for step in range(1, 9):
     except APIStatusError as e:
         print(f"step {step}: HTTP {e.status_code} -> {e.message}")
         if e.status_code == 429:
-            print("Loop stopped by AgentShield. No more money spent on this agent.")
+            print("Loop stopped by Custos. No more money spent on this agent.")
             break

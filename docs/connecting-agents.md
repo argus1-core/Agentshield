@@ -1,6 +1,6 @@
 # Connecting agents
 
-AgentShield speaks three APIs, so almost any agent connects by changing one URL.
+Custos speaks three APIs, so almost any agent connects by changing one URL.
 
 | Client speaks | Point it at | Endpoints |
 | :--- | :--- | :--- |
@@ -15,8 +15,8 @@ Streaming, tool calls and multimodal content work on all of them.
 The dashboard's **Integration hub** (Connect section) has copy-paste setup for agent frameworks (CrewAI, LangChain, LangGraph, AutoGen, AG2, OpenAI Agents SDK, LlamaIndex, PydanticAI, Semantic Kernel, Haystack, DSPy, smolagents, Agno, CAMEL, MetaGPT, Browser Use, Mastra…), SDKs in 8 languages, coding agents and the MCP firewall (Claude Code, Codex CLI, Cline, Roo Code, Continue, Aider, OpenHands, Goose, Zed, Cursor) and apps (Open WebUI, n8n, Flowise, Langflow, Dify, LibreChat, AnythingLLM). From a terminal:
 
 ```bash
-agentshield integrations              # list
-agentshield integrations langgraph    # print the snippet
+custos integrations              # list
+custos integrations langgraph    # print the snippet
 ```
 
 Zero-code option for most OpenAI-based tools: `export OPENAI_BASE_URL=http://127.0.0.1:8765/v1`.
@@ -26,10 +26,10 @@ Zero-code option for most OpenAI-based tools: `export OPENAI_BASE_URL=http://127
 Agents are recognised from their headers (Claude Code, LangChain, Cline, OpenAI SDK…). For clear wallets, alerts and recordings, name them:
 
 ```python
-OpenAI(base_url="http://127.0.0.1:8765/v1", default_headers={"X-AgentShield-Agent": "research-bot"})
+OpenAI(base_url="http://127.0.0.1:8765/v1", default_headers={"X-Custos-Agent": "research-bot"})
 ```
 
-Group a multi-step run into one recorder session with `X-AgentShield-Session: <id>` (otherwise sessions are detected automatically).
+Group a multi-step run into one recorder session with `X-Custos-Session: <id>` (otherwise sessions are detected automatically).
 
 ## Docker and other machines
 

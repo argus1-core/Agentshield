@@ -1,6 +1,6 @@
 # Security Policy
 
-AgentShield is a security gateway: it scrubs secrets, blocks prompt injections and enforces budgets for AI agents. We take reports about it seriously.
+Custos is a security gateway: it scrubs secrets, blocks prompt injections and enforces budgets for AI agents. We take reports about it seriously.
 
 ## Supported versions
 
@@ -15,8 +15,8 @@ AgentShield is a security gateway: it scrubs secrets, blocks prompt injections a
 **Please do not open a public issue.** Report privately through GitHub:
 
 1. Go to the repository's **Security** tab.
-2. Click **Report a vulnerability** ([direct link](https://github.com/argus1-core/Agentshield/security/advisories/new)).
-3. Include the AgentShield version, steps to reproduce, and a proof of concept if you have one.
+2. Click **Report a vulnerability** ([direct link](https://github.com/argus1-core/Custos/security/advisories/new)).
+3. Include the Custos version, steps to reproduce, and a proof of concept if you have one.
 
 We aim to acknowledge reports within 3 days and to ship a fix or mitigation for confirmed issues as quickly as severity requires. We'll credit you in the advisory unless you prefer to stay anonymous.
 
@@ -41,5 +41,5 @@ We aim to acknowledge reports within 3 days and to ship a fix or mitigation for 
 
 - Keep the default bind address `127.0.0.1`. When you expose the gateway (server, Docker, tunnel), an access token is required — keep it secret and rotate it like a password. See `docs/security.md`.
 - Provider keys are read from the gateway's environment — don't commit them, and rotate any key that was ever pasted into a prompt, chat or log.
-- Telemetry (`~/.agentshield/telemetry.db`) stores redacted prompt previews; protect it like any other log.
+- Telemetry (`~/.custos/telemetry.db`) stores redacted prompt previews; protect it like any other log.
 - The PII scrubber and injection guard reduce risk; they do not replace provider-side controls or least-privilege tool access for your agents.

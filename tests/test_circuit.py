@@ -1,5 +1,5 @@
 import pytest
-from agentshield.firewall.circuit import CircuitBreaker
+from custos.firewall.circuit import CircuitBreaker
 
 def test_circuit_breaker_loop_detection(tmp_path):
     db_file = str(tmp_path / "test_telem.db")

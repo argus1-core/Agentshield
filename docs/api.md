@@ -13,10 +13,10 @@
 | `POST /v1/embeddings` | PII-scrubbed input |
 | `GET /v1/models` | Upstream list with fallback |
 
-Request headers: `X-AgentShield-Agent`, `X-AgentShield-Session`, `X-AgentShield-Token`.
-Response headers: `X-AgentShield-Cache`, `X-AgentShield-Similarity`, `X-AgentShield-Cost-USD`, `X-AgentShield-Provider`, `X-AgentShield-Failover`, `X-AgentShield-Tool-Review`, `X-AgentShield-Canary`.
+Request headers: `X-Custos-Agent`, `X-Custos-Session`, `X-Custos-Token`.
+Response headers: `X-Custos-Cache`, `X-Custos-Similarity`, `X-Custos-Cost-USD`, `X-Custos-Provider`, `X-Custos-Failover`, `X-Custos-Tool-Review`, `X-Custos-Canary`.
 
-Error types (`error.type`): `agentshield_security_block` (403), `agentshield_canary` (403), `agentshield_circuit_breaker` (429), `agentshield_wallet_exhausted` (429), `agentshield_offline` (503), `agentshield_upstream_error` (502), `agentshield_unauthorized` (401).
+Error types (`error.type`): `custos_security_block` (403), `custos_canary` (403), `custos_circuit_breaker` (429), `custos_wallet_exhausted` (429), `custos_offline` (503), `custos_upstream_error` (502), `custos_unauthorized` (401).
 
 ## Control plane (`/api`)
 
