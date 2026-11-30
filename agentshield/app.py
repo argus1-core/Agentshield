@@ -103,6 +103,9 @@ def main(argv: Optional[List[str]] = None) -> None:
 
     cfg = ShieldConfig.from_env()
     cfg.host, cfg.port = host, port
+    if host not in ("127.0.0.1", "localhost", "::1") and not cfg.access_token:
+        import secrets
+        cfg.access_token = secrets.token_urlsafe(24)
     server = uvicorn.Server(uvicorn.Config(create_app(cfg), host=host, port=port, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
@@ -117,14 +120,17 @@ def main(argv: Optional[List[str]] = None) -> None:
     base = f"http://{host}:{port}"
     line = "-" * 60
     print(f"\n{line}\n  AgentShield {__version__} is running\n{line}")
-    print(f"  Dashboard          {base}/dashboard")
+    login = f"{base}/dashboard" + (f"?token={cfg.access_token}" if cfg.access_token else "")
+    print(f"  Dashboard          {login}")
+    if cfg.access_token:
+        print(f"  Access token       {cfg.access_token}")
     print(f"  OpenAI base URL    {base}/v1")
     print(f"  Anthropic base URL {base}   (ANTHROPIC_BASE_URL)")
     print(f"{line}\n  Keep this window open while you use it.")
     print("  Close it or press Ctrl+C to stop AgentShield.\n")
 
     if not args.no_browser:
-        how = open_app_window(f"{base}/dashboard")
+        how = open_app_window(login)
         print(f"  Dashboard opened in your {how}.\n")
 
     try:

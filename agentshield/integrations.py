@@ -78,16 +78,15 @@ config_list = [{
 ''', "Works with ConversableAgent, AssistantAgent and GroupChat."),
     _i("openai-agents", "OpenAI Agents SDK", "frameworks", "python", '''
 from openai import AsyncOpenAI
-from agents import (Agent, Runner, set_default_openai_api,
-                    set_default_openai_client, set_tracing_disabled)
+from agents import Agent, Runner, set_default_openai_client, set_tracing_disabled
 
+# The gateway speaks the Responses API, so tool calls get human-in-the-loop review.
 set_default_openai_client(AsyncOpenAI(base_url="{gateway}", api_key="your-api-key"))
-set_default_openai_api("chat_completions")   # gateway speaks Chat Completions
 set_tracing_disabled(True)
 
 agent = Agent(name="Assistant", instructions="Be helpful.")
 print(Runner.run_sync(agent, "Hello!").final_output)
-''', "Switch the SDK to the Chat Completions API so every call passes the gateway."),
+''', "Responses API traffic is redacted, injection-checked, recorded and its tool calls reviewed."),
     _i("llamaindex", "LlamaIndex", "frameworks", "python", '''
 from llama_index.core import Settings
 from llama_index.llms.openai import OpenAI
@@ -407,6 +406,18 @@ goose configure        # choose the OpenAI provider, model gpt-4o
   }
 }
 ''', "Zed's assistant panel and inline assist go through AgentShield."),
+    _i("mcp-firewall", "MCP firewall (any MCP server)", "coding", "json", '''
+// claude_desktop_config.json, Cursor mcp.json, Cline MCP settings ...
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "agentshield",
+      "args": ["mcp-proxy", "--name", "filesystem", "--gateway", "{origin}", "--",
+               "npx", "-y", "@modelcontextprotocol/server-filesystem", "/path/to/project"]
+    }
+  }
+}
+''', "Hides poisoned tools, applies your tool policies with human approval, scrubs tool output."),
     _i("cursor", "Cursor", "coding", "text", '''
 Cursor → Settings → Models → OpenAI API Key
   1. Enable "Override OpenAI Base URL"

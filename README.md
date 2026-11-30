@@ -2,16 +2,16 @@
 
 <img src="agentshield/ui/assets/logo.svg" alt="AgentShield logo" width="120" height="120">
 
-# AgentShield 4.0
+# AgentShield 5.0
 
 ### The human-in-the-loop firewall for AI agents
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-4.0.0-cyan.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-5.0.0-cyan.svg)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-brightgreen.svg)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Tests-58_passing-success.svg)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-68_passing-success.svg)](tests/)
 [![MCP](https://img.shields.io/badge/MCP-firewall-ff4d6d.svg)](#-whats-new-in-40)
-[![Integrations](https://img.shields.io/badge/Integrations-49-violet.svg)](#-works-with-every-agent)
+[![Integrations](https://img.shields.io/badge/Integrations-50-violet.svg)](#-works-with-every-agent)
 [![Providers](https://img.shields.io/badge/Providers-15-orange.svg)](#-multi-provider-routing)
 
 **Approve risky agent actions from your phone, firewall MCP servers, catch data theft with canary tokens, survive provider outages and replay every agent run — for CrewAI, LangGraph, Claude Code, Cline, n8n and 40+ more. One base URL, zero code changes, 100% local.**
@@ -20,7 +20,7 @@
 <a href="https://github.com/argus1-core/Agentshield/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/Download-macOS-000000?style=for-the-badge&logo=apple&logoColor=white"></a>
 <a href="https://github.com/argus1-core/Agentshield/releases/latest"><img alt="Download for Linux" src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black"></a>
 
-[Download](#-download) • [What's new in 4.0](#-whats-new-in-40) • [Quickstart](#-quickstart) • [Integrations](#-works-with-every-agent) • [Providers](#-multi-provider-routing) • [Dashboard](#-immersive-3d-dashboard) • [CLI](#-cli)
+[Download](#-download) • [What's new in 5.0](#-whats-new-in-50--the-complete-edition) • [Docs](docs/README.md) • [Quickstart](#-quickstart) • [Integrations](#-works-with-every-agent) • [Providers](#-multi-provider-routing) • [Dashboard](#-immersive-3d-dashboard) • [CLI](#-cli)
 
 </div>
 
@@ -61,7 +61,8 @@ No Python needed — grab the app for your system from the **[latest release](ht
 | **Windows 10 / 11** | `AgentShield-Windows-x64.zip` | Unzip → double-click **AgentShield.exe** |
 | **macOS** (Apple Silicon) | `AgentShield-macOS-arm64.zip` | Unzip → right-click **AgentShield** → *Open* |
 | **Linux** x64 | `AgentShield-Linux-x64.tar.gz` | Extract → `./AgentShield` |
-| **Python 3.10+** | `agentshield-4.0.0-py3-none-any.whl` | `pip install agentshield-*.whl` → `agentshield app` |
+| **Python 3.10+** | `pip install agentshield-gateway` (or the `.whl` from the release) | `agentshield app` |
+| **Docker** | `ghcr.io/argus1-core/agentshield` | `docker run -d -p 127.0.0.1:8765:8765 -e AGENTSHIELD_TOKEN=change-me ghcr.io/argus1-core/agentshield` |
 
 The gateway starts and the dashboard opens in its own app window. In Chrome or Edge, click **Install app** in the dashboard to pin AgentShield to your Start menu, Dock or desktop with its icon — it then runs like a native app.
 
@@ -78,6 +79,20 @@ python scripts/make_icons.py                         # regenerate icons from the
 
 Releases are built automatically by [`.github/workflows/release.yml`](.github/workflows/release.yml) when a `v*` tag is pushed.
 </details>
+
+---
+
+## 🏁 What's new in 5.0 — the complete edition
+
+| | |
+| :--- | :--- |
+| **🧩 OpenAI Responses API** | `/v1/responses` with streaming — the API the OpenAI Agents SDK and Codex use by default — now gets PII scrubbing, injection guard, canaries, flight recording and **human approval of `function_call`s**. AgentShield now covers all three agent APIs: Chat Completions, Responses and Anthropic Messages. |
+| **🔑 Access token & virtual keys** | Expose the gateway safely (server, tunnel, Docker): dashboard sign-in, token-protected API and proxy. Agents can use the AgentShield token *as their API key* — the gateway swaps in its own provider keys, so agents never hold a real OpenAI/Anthropic key. Generated automatically when listening beyond localhost. |
+| **🐳 Docker image** | `ghcr.io/argus1-core/agentshield` for amd64 + arm64, smoke-tested in CI, plus `docker-compose.yml`. |
+| **📦 `pip install agentshield-gateway`** | New PyPI name (the old one belongs to another project) with trusted publishing from the release workflow. |
+| **📚 Full documentation** | [`docs/`](docs/README.md): 15 guides — every feature, configuration, HTTP API, security model and FAQ. |
+| **🧪 68 tests on 3 operating systems** | CI on Windows, macOS and Linux; Docker smoke test; Dependabot; issue & PR templates; code of conduct. |
+| **🛠️ Examples** | Runnable scripts for HITL, multi-provider failover, Anthropic streaming, the loop breaker and MCP configs. |
 
 ---
 
@@ -145,7 +160,7 @@ client = OpenAI(base_url="http://127.0.0.1:8765/v1", default_headers={"X-AgentSh
 | **🌊 Streaming** | `stream: true` now works end to end (SSE relayed chunk-by-chunk). v2 returned 502 for streaming clients such as Cursor, Cline, Continue and the Vercel AI SDK. Token usage is recovered from the stream for cost tracking. |
 | **🔀 Multi-provider routing** | Prefix the model — `groq/llama-3.3-70b-versatile`, `gemini/gemini-2.5-flash`, `ollama/qwen2.5` — and the request goes to that provider with its own key. 15 providers built in. |
 | **🧠 Anthropic Messages API** | Native `/v1/messages` (streaming included) so **Claude Code, the Claude Agent SDK and the Anthropic SDKs** get the same guards. Set `ANTHROPIC_BASE_URL` and go. |
-| **🔌 49 integrations** | Copy-paste recipes for agent frameworks, SDKs in 8 languages, coding agents and no-code apps — searchable in the dashboard, via `/api/integrations`, and with `agentshield integrations <name>`. |
+| **🔌 50 integrations** | Copy-paste recipes for agent frameworks, SDKs in 8 languages, coding agents and no-code apps — searchable in the dashboard, via `/api/integrations`, and with `agentshield integrations <name>`. |
 | **🕵️ Agent attribution** | Every request is tagged with the agent that sent it (Claude Code, LangChain, Cline, OpenAI SDK, …) from its headers, or explicitly via `X-AgentShield-Agent`. Spend and threats are broken down per agent. |
 | **📐 Embeddings & completions** | `/v1/embeddings` (with PII scrubbing) and `/v1/completions` for RAG pipelines and autocomplete tools. |
 | **🎯 Smarter injection guard** | Scans only the *new* turn. A conversation that once quoted a suspicious phrase is no longer blocked forever. |
@@ -206,7 +221,7 @@ export OPENAI_BASE_URL=http://127.0.0.1:8765/v1
 Get the exact snippet for any of them:
 
 ```bash
-agentshield integrations                # list all 49
+agentshield integrations                # list all 50
 agentshield integrations langgraph      # print the setup snippet
 ```
 
@@ -314,7 +329,7 @@ Response headers: `X-AgentShield-Cache` (`HIT` / `MISS` / `BYPASS`), `X-AgentShi
 
 ```bash
 pip install -e . pytest
-pytest -v        # 58 tests: HITL, MCP firewall, failover, semantic cache, wallets, canary, recorder, PDF, routing, streaming…
+pytest -v        # 68 tests: HITL, MCP firewall, failover, semantic cache, wallets, canary, recorder, PDF, routing, streaming…
 ```
 
 The gateway tests run against a mocked upstream (`httpx.MockTransport`), so no API keys are needed.
@@ -331,7 +346,6 @@ The gateway tests run against a mocked upstream (`httpx.MockTransport`), so no A
 - [x] Per-agent attribution and immersive 3D dashboard
 - [ ] Automatic fallback between providers on rate limits / outages
 - [ ] Semantic cache using local embeddings
-- [ ] OpenAI Responses API (`/v1/responses`)
 - [ ] Single-binary distribution
 
 ---

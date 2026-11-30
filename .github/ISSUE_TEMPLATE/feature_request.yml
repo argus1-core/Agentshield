@@ -1,0 +1,19 @@
+name: Feature or integration request
+description: A new guard, provider, integration recipe or dashboard improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like AgentShield to do?
+  - type: input
+    id: integration
+    attributes:
+      label: Framework / provider (if this is an integration request)
+      placeholder: "e.g. Haystack 2.x, Bedrock, Azure OpenAI"

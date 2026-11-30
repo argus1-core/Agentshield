@@ -32,6 +32,7 @@ class ShieldConfig(BaseModel):
     settings_path: str = Field(default="~/.agentshield/settings.json", description="Runtime settings (policies, alerts, wallets...)")
     recorder_db_path: str = Field(default="~/.agentshield/recorder.db", description="Agent flight recorder DB")
     semantic_db_path: str = Field(default="~/.agentshield/semantic.db", description="Semantic cache DB")
+    access_token: str = Field(default="", description="Access token for the dashboard/API (required when exposed beyond localhost)")
 
     @classmethod
     def from_env(cls) -> "ShieldConfig":
@@ -41,6 +42,7 @@ class ShieldConfig(BaseModel):
             upstream_url=os.getenv("AGENTSHIELD_UPSTREAM", "https://api.openai.com/v1"),
             max_budget_usd=float(os.getenv("AGENTSHIELD_BUDGET", "10.0")),
             max_requests_per_minute=int(os.getenv("AGENTSHIELD_RPM", "60")),
+            access_token=os.getenv("AGENTSHIELD_TOKEN", ""),
             enable_cache=os.getenv("AGENTSHIELD_CACHE", "true").lower() in ("true", "1", "yes"),
             enable_pii_redaction=os.getenv("AGENTSHIELD_PII", "true").lower() in ("true", "1", "yes"),
             enable_injection_guard=os.getenv("AGENTSHIELD_INJECTION_GUARD", "true").lower() in ("true", "1", "yes"),

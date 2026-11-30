@@ -210,8 +210,16 @@ def test_semantic_cache_hits_rephrasing_not_other_entities(env):
 def test_entity_guard():
     assert entities("What is the capital of France?") != entities("What is the capital of Spain?")
     assert entities("Deploy version 2.3") != entities("Deploy version 2.4")
-    sc = SemanticCache(":memory:", embedder=HashingEmbedder()) if False else None
-    assert sc is None
+    assert entities("How do I reset my password?") == entities("How can I reset my password please?")
+
+
+def test_semantic_cache_store_and_lookup(tmp_path):
+    sc = SemanticCache(str(tmp_path / "sem.db"), embedder=HashingEmbedder())
+    sc.store("ctx", "gpt-4o", "How do I reset my password?", {"answer": 1}, 0.01)
+    hit = sc.lookup("ctx", "how do i reset my password")
+    assert hit and hit[0] == {"answer": 1}
+    assert sc.lookup("other-ctx", "How do I reset my password?") is None
+    assert sc.stats()["hits"] == 1
 
 
 # ---------------------------------------------------------------- wallets

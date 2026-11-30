@@ -2,7 +2,7 @@
 AgentShield: The Ultra-Fast, Local-First AI Agent Gateway, Cost Optimizer & Observability Firewall.
 """
 
-__version__ = "4.0.0"
+__version__ = "5.0.0"
 __author__ = "AgentShield Team"
 
 from agentshield.config import ShieldConfig

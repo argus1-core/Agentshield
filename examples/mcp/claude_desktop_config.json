@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "agentshield",
+      "args": ["mcp-proxy", "--name", "filesystem", "--",
+               "npx", "-y", "@modelcontextprotocol/server-filesystem", "/path/to/your/project"]
+    },
+    "github": {
+      "command": "agentshield",
+      "args": ["mcp-proxy", "--name", "github", "--",
+               "npx", "-y", "@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "<set in your environment, never commit it>" }
+    }
+  }
+}

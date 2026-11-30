@@ -2,6 +2,8 @@
 AgentShield Command Line Interface (CLI).
 Stunning terminal interface with rich banners, diagnostics, and simulation modes.
 """
+import os
+import secrets
 import sys
 import argparse
 import uvicorn
@@ -53,8 +55,13 @@ def cmd_start(args):
         max_requests_per_minute=args.rpm,
         enable_cache=not args.no_cache,
         enable_pii_redaction=not args.no_pii,
-        enable_injection_guard=not args.no_guard
+        enable_injection_guard=not args.no_guard,
+        access_token=args.token or os.getenv("AGENTSHIELD_TOKEN", ""),
     )
+    exposed = cfg.host not in ("127.0.0.1", "localhost", "::1")
+    if exposed and not cfg.access_token:
+        cfg.access_token = secrets.token_urlsafe(24)
+        console.print("[yellow]Listening beyond localhost: an access token was generated for this run.[/yellow]")
 
     table = Table(box=box.ROUNDED, border_style="cyan")
     table.add_column("Setting", style="bold white")
@@ -69,6 +76,9 @@ def cmd_start(args):
     table.add_row("Prompt Cache", "ENABLED (SQLite)" if cfg.enable_cache else "DISABLED")
     table.add_row("PII Redaction", "ACTIVE" if cfg.enable_pii_redaction else "DISABLED")
     table.add_row("Injection Guard", "ACTIVE" if cfg.enable_injection_guard else "DISABLED")
+    if cfg.access_token:
+        table.add_row("Access Token", cfg.access_token)
+        table.add_row("Dashboard Login", f"http://{cfg.host}:{cfg.port}/dashboard?token={cfg.access_token}")
 
     console.print(table)
     console.print(
@@ -123,14 +133,19 @@ def cmd_mcp_proxy(args):
     if not command:
         print("usage: agentshield mcp-proxy [--name NAME] [--gateway URL] -- <mcp server command...>", file=sys.stderr)
         sys.exit(2)
-    fw = MCPFirewall(server_name=args.name or command[-1].replace("\\", "/").split("/")[-1], gateway=args.gateway, ask_timeout=args.timeout)
+    token = args.token or os.getenv("AGENTSHIELD_TOKEN", "")
+    http = httpx.Client(timeout=5.0, headers={"X-AgentShield-Token": token} if token else None)
+    fw = MCPFirewall(server_name=args.name or command[-1].replace("\\", "/").split("/")[-1], gateway=args.gateway,
+                     ask_timeout=args.timeout, http=http)
     sys.exit(run_stdio_proxy(command, fw))
 
 
 def cmd_report(args):
     out = args.out or f"agentshield-audit-{time.strftime('%Y%m%d')}.pdf"
     try:
-        r = httpx.get(f"{args.gateway.rstrip('/')}/api/report.pdf", params={"days": args.days}, timeout=30.0)
+        token = args.token or os.getenv("AGENTSHIELD_TOKEN", "")
+        r = httpx.get(f"{args.gateway.rstrip('/')}/api/report.pdf", params={"days": args.days}, timeout=30.0,
+                      headers={"X-AgentShield-Token": token} if token else None)
         r.raise_for_status()
         pdf = r.content
     except Exception:
@@ -249,12 +264,14 @@ def main():
     p_start.add_argument("--no-pii", action="store_true", help="Disable PII scrubbing")
     p_start.add_argument("--no-guard", action="store_true", help="Disable injection firewall")
     p_start.add_argument("--rpm", type=int, default=60, help="Max requests per minute (default: 60)")
+    p_start.add_argument("--token", default="", help="Access token for dashboard/API (auto-generated when --host is not localhost)")
 
     # mcp-proxy
     p_mcp = subparsers.add_parser("mcp-proxy", help="Run an MCP server behind the AgentShield MCP firewall (stdio)")
     p_mcp.add_argument("--name", default="", help="Display name for the MCP server")
     p_mcp.add_argument("--gateway", default="http://127.0.0.1:8765", help="Running AgentShield gateway (approvals/events)")
     p_mcp.add_argument("--timeout", type=float, default=120.0, help="Seconds to wait for a human approval")
+    p_mcp.add_argument("--token", default="", help="Gateway access token (or AGENTSHIELD_TOKEN)")
     p_mcp.add_argument("command_line", nargs=argparse.REMAINDER, help="-- followed by the MCP server command")
 
     # report
@@ -262,6 +279,7 @@ def main():
     p_rep.add_argument("--days", type=int, default=30)
     p_rep.add_argument("--out", default="")
     p_rep.add_argument("--gateway", default="http://127.0.0.1:8765")
+    p_rep.add_argument("--token", default="", help="Gateway access token (or AGENTSHIELD_TOKEN)")
 
     # app
     p_app = subparsers.add_parser("app", help="Start the gateway and open the dashboard in an app window")

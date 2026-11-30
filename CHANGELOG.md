@@ -1,5 +1,21 @@
 # Changelog
 
+## 5.0.0 — complete edition
+
+### Added
+- **OpenAI Responses API** (`POST /v1/responses`, streaming, plus retrieve/cancel/delete passthrough) through the full pipeline: PII redaction of `input` and `instructions`, injection guard on the new turn, canary injection/leak detection, wallets, budget and loop breaker, flight recorder, and human-in-the-loop review of `function_call` output items (buffered when streaming).
+- **Access token** (`AGENTSHIELD_TOKEN` / `--token`, generated automatically on non-loopback hosts): dashboard sign-in page and cookie, `X-AgentShield-Token` for the API and CLI, token required on the AI proxy when exposed.
+- **Virtual keys**: clients may use the AgentShield token as their API key; it is replaced by the gateway's provider keys.
+- **Docker**: multi-arch image `ghcr.io/<owner>/agentshield`, `docker-compose.yml`, CI smoke test (health, token-protected API).
+- **PyPI**: distribution renamed to `agentshield-gateway`; release workflow publishes via trusted publishing once enabled.
+- **Documentation**: `docs/` with 15 guides; refreshed runnable examples; MCP firewall entry in the integration catalog (50 integrations).
+- Repository: CI on Windows/macOS/Linux, Dependabot, issue and PR templates, code of conduct.
+- 10 new tests (68 total).
+
+### Changed
+- OpenAI Agents SDK recipe uses the Responses API directly.
+- `agentshield mcp-proxy` and `agentshield report` accept `--token`.
+
 ## 4.0.0
 
 ### Added

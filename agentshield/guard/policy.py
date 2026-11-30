@@ -158,3 +158,43 @@ def anthropic_sse_text(model: str, text: str) -> bytes:
         ("message_stop", {"type": "message_stop"}),
     ]
     return b"".join(f"event: {e}\ndata: {json.dumps(d)}\n\n".encode() for e, d in events)
+
+
+# ---------------------------------------------------------------- OpenAI Responses API
+
+def responses_tool_calls(data: Dict[str, Any]) -> List[ToolCall]:
+    return [ToolCall(item.get("call_id") or item.get("id", ""), item.get("name", ""), item.get("arguments", ""), i)
+            for i, item in enumerate(data.get("output") or []) if isinstance(item, dict) and item.get("type") == "function_call"]
+
+
+def _responses_message(text: str) -> Dict[str, Any]:
+    return {"id": "msg_agentshield", "type": "message", "role": "assistant", "status": "completed",
+            "content": [{"type": "output_text", "text": text, "annotations": []}]}
+
+
+def rewrite_responses_rejected(data: Dict[str, Any], text: str) -> Dict[str, Any]:
+    out = json.loads(json.dumps(data))
+    kept = [i for i in out.get("output") or [] if not (isinstance(i, dict) and i.get("type") == "function_call")]
+    out["output"] = [i for i in kept if i.get("type") == "reasoning"] + [_responses_message(text)]
+    out["output_text"] = text
+    out["status"] = "completed"
+    return out
+
+
+def responses_sse_text(model: str, text: str) -> bytes:
+    msg = _responses_message(text)
+    base = {"id": "resp_agentshield", "object": "response", "model": model, "output": []}
+    events = [
+        ("response.created", {"response": dict(base, status="in_progress")}),
+        ("response.output_item.added", {"output_index": 0, "item": dict(msg, status="in_progress", content=[])}),
+        ("response.content_part.added", {"item_id": msg["id"], "output_index": 0, "content_index": 0,
+                                         "part": {"type": "output_text", "text": "", "annotations": []}}),
+        ("response.output_text.delta", {"item_id": msg["id"], "output_index": 0, "content_index": 0, "delta": text}),
+        ("response.output_text.done", {"item_id": msg["id"], "output_index": 0, "content_index": 0, "text": text}),
+        ("response.content_part.done", {"item_id": msg["id"], "output_index": 0, "content_index": 0, "part": msg["content"][0]}),
+        ("response.output_item.done", {"output_index": 0, "item": msg}),
+        ("response.completed", {"response": dict(base, status="completed", output=[msg],
+                                                 usage={"input_tokens": 0, "output_tokens": 0, "total_tokens": 0})}),
+    ]
+    return b"".join(f"event: {e}\ndata: {json.dumps(dict(d, type=e, sequence_number=i))}\n\n".encode()
+                    for i, (e, d) in enumerate(events))

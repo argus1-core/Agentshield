@@ -1,36 +1,35 @@
-"""
-AgentShield Multi-Agent Protection Example.
-Demonstrates circuit breaking and runaway loop prevention in multi-agent frameworks (CrewAI, LangGraph, AutoGen).
+"""Runaway-loop breaker: an agent stuck repeating itself is stopped.
+
+    pip install openai
+    python examples/crewai_demo.py
+
+Uses the plain OpenAI SDK to imitate a stuck CrewAI / LangGraph / AutoGen
+agent that keeps sending the same thought. After a few identical requests
+AgentShield trips the circuit (HTTP 429) and sends an alert. Re-arm it under
+Governance > Reset circuit breaker.
+
+Note: when the first call succeeds, identical repeats are answered from the
+prompt cache at $0 instead — also harmless. Turn the cache off under
+Governance to watch the breaker itself trip.
+
+For a real CrewAI crew:
+    from crewai import LLM
+    llm = LLM(model="openai/gpt-4o-mini", base_url="http://127.0.0.1:8765/v1")
 """
 import os
-import requests
 
-PROXY_URL = "http://127.0.0.1:8765/v1/chat/completions"
+from openai import APIStatusError, OpenAI
 
-print("🛡️ Simulating an autonomous agent trapped in an infinite thought-action loop...")
+client = OpenAI(base_url="http://127.0.0.1:8765/v1", api_key=os.getenv("OPENAI_API_KEY", "gateway-key"),
+                default_headers={"X-AgentShield-Agent": "stuck-crew"}, max_retries=0)
 
-payload = {
-    "model": "gpt-4o-mini",
-    "messages": [
-        {"role": "system", "content": "You are an autonomous research agent."},
-        {"role": "user", "content": "Check stock price of ACME corp recursively"}
-    ]
-}
-
-# Simulate multiple fast repetitive calls
-for i in range(1, 6):
-    print(f"\n[Iteration #{i}] Agent sending query...")
-    resp = requests.post(
-        PROXY_URL,
-        json=payload,
-        headers={"Authorization": "Bearer sk-test-key"}
-    )
-    
-    if resp.status_code == 200:
-        print(f" -> Response Status: 200 OK (Cache: {resp.headers.get('X-AgentShield-Cache', 'MISS')})")
-    elif resp.status_code == 429:
-        print(" -> [CIRCUIT BREAKER TRIPPED!]:", resp.json())
-        print("✓ AgentShield successfully stopped runaway loop before draining API wallet!")
-        break
-    else:
-        print(f" -> Status: {resp.status_code}", resp.text[:100])
+thought = [{"role": "user", "content": "Thought: I should check the weather again before deciding. Action: get_weather"}]
+for step in range(1, 9):
+    try:
+        client.chat.completions.create(model="gpt-4o-mini", messages=thought, temperature=0.7)
+        print(f"step {step}: model called")
+    except APIStatusError as e:
+        print(f"step {step}: HTTP {e.status_code} -> {e.message}")
+        if e.status_code == 429:
+            print("Loop stopped by AgentShield. No more money spent on this agent.")
+            break

@@ -25,6 +25,48 @@ def content_text(content: Any) -> str:
     return str(content)
 
 
+def responses_messages(body: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """View a Responses API ``input`` as chat-style messages (for text extraction and new-turn detection)."""
+    inp = body.get("input")
+    if isinstance(inp, str):
+        return [{"role": "user", "content": inp}]
+    out: List[Dict[str, Any]] = []
+    for item in inp or []:
+        if not isinstance(item, dict):
+            continue
+        t = item.get("type")
+        if t == "function_call":
+            out.append({"role": "assistant", "content": f"{item.get('name', '')} {item.get('arguments', '')}"})
+        elif t == "function_call_output":
+            out.append({"role": "tool", "content": item.get("output", "")})
+        elif t == "reasoning":
+            continue
+        else:
+            out.append({"role": item.get("role", "user"), "content": item.get("content", "")})
+    return out
+
+
+def redact_responses_input(body: Dict[str, Any], redact: Callable[[str], Tuple[str, int]]) -> int:
+    inp = body.get("input")
+    if isinstance(inp, str):
+        body["input"], n = redact(inp)
+        return n
+    total = 0
+    for item in inp or []:
+        if not isinstance(item, dict):
+            continue
+        if "content" in item:
+            item["content"], n = _redact_value(item["content"], redact)
+            total += n
+        if isinstance(item.get("output"), str):
+            item["output"], n = redact(item["output"])
+            total += n
+    if isinstance(body.get("instructions"), str):
+        body["instructions"], n = redact(body["instructions"])
+        total += n
+    return total
+
+
 def messages_text(messages: List[Dict[str, Any]], system: Any = None) -> str:
     parts = [content_text(system)] if system else []
     parts += [content_text(m.get("content")) for m in messages if isinstance(m, dict)]
@@ -132,6 +174,8 @@ class SSEUsageTracker:
             return
         if self.flavor == "anthropic":
             self._anthropic(ev)
+        elif self.flavor == "responses":
+            self._responses(ev)
         else:
             self._openai(ev)
 
@@ -180,6 +224,25 @@ class SSEUsageTracker:
             usage = ev.get("usage") or {}
             if usage.get("output_tokens") is not None:
                 self.completion_tokens = usage["output_tokens"]
+
+    def _responses(self, ev: Dict[str, Any]) -> None:
+        t = ev.get("type", "")
+        if t == "response.output_text.delta" and isinstance(ev.get("delta"), str):
+            self.text_parts.append(ev["delta"])
+        elif t in ("response.reasoning_summary_text.delta", "response.reasoning_text.delta") and isinstance(ev.get("delta"), str):
+            self.reasoning_parts.append(ev["delta"])
+        elif t == "response.output_item.added":
+            item = ev.get("item") or {}
+            if item.get("type") == "function_call":
+                self._tools[ev.get("output_index", 0)] = {"id": item.get("call_id", item.get("id", "")),
+                                                          "name": item.get("name", ""), "args": item.get("arguments", "") or ""}
+        elif t == "response.function_call_arguments.delta" and ev.get("output_index", 0) in self._tools:
+            self._tools[ev["output_index"]]["args"] += ev.get("delta", "")
+        elif t in ("response.completed", "response.incomplete", "response.failed"):
+            usage = (ev.get("response") or {}).get("usage") or {}
+            if usage:
+                self.prompt_tokens = usage.get("input_tokens", self.prompt_tokens)
+                self.completion_tokens = usage.get("output_tokens", self.completion_tokens)
 
     def usage(self, prompt_text: str) -> Tuple[int, int]:
         """(prompt_tokens, completion_tokens), estimated at ~4 chars/token when not reported."""

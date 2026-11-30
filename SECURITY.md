@@ -6,9 +6,9 @@ AgentShield is a security gateway: it scrubs secrets, blocks prompt injections a
 
 | Version | Supported |
 | :------ | :-------- |
-| 4.0.x   | ✅ Security fixes |
-| 3.0.x   | ⚠️ Critical fixes only — please upgrade |
-| < 3.0   | ❌ Not supported |
+| 5.0.x   | ✅ Security fixes |
+| 4.0.x   | ⚠️ Critical fixes only — please upgrade |
+| < 4.0   | ❌ Not supported |
 
 ## Reporting a vulnerability
 
@@ -39,7 +39,7 @@ We aim to acknowledge reports within 3 days and to ship a fix or mitigation for 
 
 ## Deployment guidance
 
-- Keep the default bind address `127.0.0.1`. If you must expose the gateway (for example through a tunnel for Cursor), put authentication in front of it.
+- Keep the default bind address `127.0.0.1`. When you expose the gateway (server, Docker, tunnel), an access token is required — keep it secret and rotate it like a password. See `docs/security.md`.
 - Provider keys are read from the gateway's environment — don't commit them, and rotate any key that was ever pasted into a prompt, chat or log.
 - Telemetry (`~/.agentshield/telemetry.db`) stores redacted prompt previews; protect it like any other log.
 - The PII scrubber and injection guard reduce risk; they do not replace provider-side controls or least-privilege tool access for your agents.

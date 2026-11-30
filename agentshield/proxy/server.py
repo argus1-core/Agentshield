@@ -43,15 +43,18 @@ from agentshield.firewall.circuit import CircuitBreaker
 from agentshield.firewall.cost import calculate_cost
 from agentshield.guard.approvals import ApprovalCenter
 from agentshield.guard.policy import (PolicyEngine, ToolCall, anthropic_sse_text, anthropic_tool_calls, openai_sse_text,
-                                      openai_tool_calls, reject_message, rewrite_anthropic_rejected, rewrite_openai_rejected)
+                                      openai_tool_calls, reject_message, responses_sse_text, responses_tool_calls,
+                                      rewrite_anthropic_rejected, rewrite_openai_rejected, rewrite_responses_rejected)
 from agentshield.integrations import detect_agent
 from agentshield.providers import ANTHROPIC_NATIVE_URL, Route, resolve_route
 from agentshield.proxy.messages import (SSEUsageTracker, content_text, messages_text, new_turn_text,
-                                        redact_messages, redact_value)
+                                        redact_messages, redact_responses_input, redact_value, responses_messages)
 from agentshield.recorder import FlightRecorder, session_id
 from agentshield.security.injection import injection_guard
 from agentshield.security.pii import scrubber
 from agentshield.settings import Settings
+
+SSE_TEXT = {"openai": openai_sse_text, "anthropic": anthropic_sse_text, "responses": responses_sse_text}
 
 # Upstream response headers that are safe to relay to the client.
 _RELAY_PREFIXES = ("x-request-id", "request-id", "openai-", "anthropic-", "x-ratelimit-", "retry-after")
@@ -370,13 +373,13 @@ def create_app(config: Optional[ShieldConfig] = None, transport: Optional[httpx.
                 finish("403 Canary Tripped")
                 gw.event("canary", "Canary secret leaked by the model", f"Response to {ctx.agent} withheld. IP {ctx.client_ip}",
                          {"agent": ctx.agent, "ip": ctx.client_ip, "where": "response"}, key=ctx.agent)
-                body = (anthropic_sse_text if flavor == "anthropic" else openai_sse_text)(ctx.model, canary.WITHHELD)
+                body = SSE_TEXT[flavor](ctx.model, canary.WITHHELD)
                 return Response(content=body, media_type="text/event-stream", headers=out_headers)
             if status in ("rejected", "expired"):
                 finish(f"200 Tool {status.capitalize()}")
                 msg = reject_message(verdict, "blocked by policy" if verdict.action == "block" else
                                      ("rejected by a human reviewer" if status == "rejected" else "not approved in time"))
-                body = (anthropic_sse_text if flavor == "anthropic" else openai_sse_text)(ctx.model, msg)
+                body = SSE_TEXT[flavor](ctx.model, msg)
                 return Response(content=body, media_type="text/event-stream", headers={**out_headers, "X-AgentShield-Tool-Review": status})
             finish("200 Streamed" if status == "allow" else "200 Tool Approved")
 
@@ -613,6 +616,104 @@ def create_app(config: Optional[ShieldConfig] = None, transport: Optional[httpx.
             pass
         return {"object": "list", "data": fallback}
 
+    # ------------------------------------------------------------------ OpenAI Responses API
+
+    @app.post("/v1/responses")
+    async def responses_api(request: Request):
+        body = await read_json(request)
+        model = str(body.get("model") or "gpt-4o")
+        is_stream = bool(body.get("stream", False))
+        has_tools = bool(body.get("tools"))
+        offline = bool(S.get("offline", "enabled"))
+        route = resolve_route(model, cfg.upstream_url, request.headers.get("authorization", ""))
+        if offline:
+            route = offline_route(model)
+            if route is None:
+                return error(503, "AgentShield offline mode: no local model configured.", "agentshield_offline", "openai")
+        ctx = Ctx(request, "responses", model, route.provider)
+
+        if cfg.enable_pii_redaction:
+            n = redact_responses_input(body, scrubber.redact)
+            if n:
+                ctx.flags.append(f"PII_DETECTED:{n}")
+        view = responses_messages(body)
+        system = body.get("instructions")
+        ctx.preview = new_turn_text(view, system) or messages_text(view, system)
+        ctx.session = session_id(request.headers.get("x-agentshield-session", ""), ctx.agent, "responses", view, system)
+        ctx.req_body = copy.deepcopy(body)
+        if cfg.enable_injection_guard:
+            threat = injection_guard.scan(new_turn_text(view, system))
+            if threat:
+                ctx.flags.append(f"INJECTION:{threat['threat_type']}")
+                if cfg.block_on_injection:
+                    ctx.log("403 Forbidden", "BLOCKED: prompt injection detected")
+                    gw.event("injection", f"Prompt injection blocked ({threat['threat_type']})",
+                             f"Agent: {ctx.agent} · IP {ctx.client_ip}", {"agent": ctx.agent, "ip": ctx.client_ip, "threat": threat}, key=ctx.agent)
+                    return error(403, f"AgentShield blocked a prompt injection ({threat['threat_type']}).",
+                                 "agentshield_security_block", "openai", {"threat": threat})
+
+        blocked = wallet_check(ctx, "openai") or preflight(ctx, model + "|" + messages_text(view, system), "openai")
+        if blocked:
+            return blocked
+
+        outbound = body
+        cn = S.get("canary")
+        if cn.get("enabled"):
+            url = f"{str(request.base_url).rstrip('/')}/canary/{cn['url_id']}"
+            outbound = dict(body, instructions=canary.inject_anthropic(body.get("instructions"), cn["token"], url))
+
+        # Not every provider offers the Responses API, so there is no cross-provider failover here.
+        client, resp, used = await send_with_failover(ctx, request, [route], "responses", outbound, "openai", is_stream)
+        if client is None:
+            return resp
+        if is_stream:
+            hold = has_tools and S.get("hitl", "enabled") and S.get("hitl", "buffer_streams")
+            return await relay_stream(ctx, client, resp, "responses", bool(hold), {})
+
+        try:
+            data = resp.json()
+        finally:
+            await resp.aclose()
+            await client.aclose()
+        usage = data.get("usage") or {}
+        p_tok = usage.get("input_tokens", max(len(ctx.preview) // 4, 1))
+        c_tok = usage.get("output_tokens", 0)
+        _, _, cost = calculate_cost(used.model, p_tok, c_tok, used.provider)
+        output = data.get("output") or []
+        text = " ".join(content_text(i.get("content")) for i in output if isinstance(i, dict) and i.get("type") == "message")
+        ctx.reasoning = " ".join(content_text(i.get("summary")) for i in output if isinstance(i, dict) and i.get("type") == "reasoning")
+        calls = responses_tool_calls(data)
+        ctx.tool_calls = [c.to_dict() for c in calls]
+
+        if cn.get("enabled") and canary.tripped(text + json.dumps(ctx.tool_calls), cn["token"], cn["url_id"]):
+            ctx.flags.append("CANARY_LEAK")
+            ctx.log("403 Canary Tripped", text, p_tok, c_tok, cost)
+            gw.event("canary", "Canary secret leaked by the model", f"Response to {ctx.agent} withheld. IP {ctx.client_ip}",
+                     {"agent": ctx.agent, "ip": ctx.client_ip, "where": "response"}, key=ctx.agent)
+            return JSONResponse(content=rewrite_responses_rejected(data, canary.WITHHELD), headers={"X-AgentShield-Canary": "tripped"})
+
+        status, verdict = await review_tools(ctx, calls)
+        review_header = {"X-AgentShield-Tool-Review": status} if calls else {}
+        if status in ("rejected", "expired"):
+            reason = "blocked by policy" if verdict.action == "block" else ("rejected by a human reviewer" if status == "rejected" else "not approved in time")
+            ctx.log(f"200 Tool {status.capitalize()}", text, p_tok, c_tok, cost)
+            return JSONResponse(content=rewrite_responses_rejected(data, reject_message(verdict, reason)), headers=review_header)
+        ctx.log("200 OK" if status == "allow" else "200 Tool Approved", text, p_tok, c_tok, cost)
+        out = _relay_headers(resp.headers)
+        out.update({"X-AgentShield-Cost-USD": str(cost), **review_header})
+        return JSONResponse(content=data, headers=out)
+
+    @app.api_route("/v1/responses/{rest:path}", methods=["GET", "DELETE", "POST"])
+    async def responses_passthrough(rest: str, request: Request):
+        """Retrieve, cancel or delete stored responses and list input items (no inspection needed)."""
+        route = resolve_route("", cfg.upstream_url, request.headers.get("authorization", ""))
+        if S.get("offline", "enabled") and not is_local_url(route.base_url):
+            return error(503, "AgentShield offline mode: cloud traffic is blocked.", "agentshield_offline", "openai")
+        async with gw.http_client() as client:
+            r = await client.request(request.method, f"{route.base_url}/responses/{rest}", params=request.query_params,
+                                     headers=openai_headers(request, route.authorization), content=(await request.body()) or None)
+        return Response(content=r.content, status_code=r.status_code, media_type=r.headers.get("content-type", "application/json"))
+
     # ------------------------------------------------------------------ Anthropic Messages
 
     def anthropic_headers(request: Request) -> Dict[str, str]:
@@ -732,7 +833,7 @@ def create_app(config: Optional[ShieldConfig] = None, transport: Optional[httpx.
         except Exception as e:
             return error(502, f"AgentShield upstream error: {e}", "agentshield_upstream_error", "anthropic")
 
-    app.state.handlers = {"chat": chat_completions, "messages": anthropic_messages}
+    app.state.handlers = {"chat": chat_completions, "messages": anthropic_messages, "responses": responses_api}
 
     from agentshield.proxy.control import register_control
     register_control(app, gw, Path(__file__).parent.parent / "ui")

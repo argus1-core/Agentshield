@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/argus1-core/Agentshield/security/advisories/new
+    about: Please report vulnerabilities privately.
+  - name: Documentation
+    url: https://github.com/argus1-core/Agentshield/tree/main/docs
+    about: Guides for every feature, configuration and the HTTP API.

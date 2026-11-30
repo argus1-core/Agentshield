@@ -1,0 +1,43 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting! **Security issues go to the Security tab (private), not here.** Never paste API keys or real prompts with personal data."
+  - type: input
+    id: version
+    attributes:
+      label: AgentShield version
+      description: From http://127.0.0.1:8765/health or the dashboard top bar
+      placeholder: "5.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run it?
+      options: [Windows app, macOS app, Linux app, pip, Docker, From source]
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Agent / client
+      placeholder: "LangGraph 0.3, Claude Code, Cline, OpenAI SDK 1.x ..."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. agentshield start  2. send ...  3. ..."
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output (redacted)
+      render: text

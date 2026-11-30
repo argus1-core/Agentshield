@@ -22,47 +22,12 @@ from agentshield.security.injection import injection_guard
 from agentshield.security.pii import scrubber
 
 
-LOOPBACK = {"localhost", "127.0.0.1", "[::1]", "::1"}
-
-
-def _hostname(netloc: str) -> str:
-    netloc = (netloc or "").strip().lower()
-    if netloc.startswith("["):
-        return netloc.split("]")[0] + "]"
-    return netloc.rsplit(":", 1)[0] if ":" in netloc else netloc
-
-
-class ControlPlaneGuard:
-    """Pure ASGI middleware: only the dashboard itself (same origin) and local
-    non-browser clients may use /api.
-
-    Blocks cross-site requests (a malicious web page approving a tool call or
-    reading recorded prompts through the user's browser) and DNS rebinding when
-    the gateway is bound to loopback. The AI proxy (/v1) is not affected.
-    """
-
-    def __init__(self, app, loopback_only: bool):
-        self.app = app
-        self.loopback_only = loopback_only
-
-    async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and scope.get("path", "").startswith("/api/"):
-            headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
-            host, origin = headers.get("host", ""), headers.get("origin")
-            reason = None
-            if self.loopback_only and host and _hostname(host) not in LOOPBACK:
-                reason = "AgentShield control plane only answers on localhost."
-            elif origin is not None and (origin == "null" or origin.split("://", 1)[-1].lower() != host.lower()):
-                reason = "Cross-origin access to the AgentShield control plane is not allowed."
-            if reason:
-                await JSONResponse(status_code=403, content={"error": reason})(scope, receive, send)
-                return
-        await self.app(scope, receive, send)
+from agentshield.proxy.access import AccessGuard  # noqa: E402
 
 
 def register_control(app: FastAPI, gw, ui_dir: Path) -> None:
     cfg, circuit, cache, S = gw.cfg, gw.circuit, gw.cache, gw.settings
-    app.add_middleware(ControlPlaneGuard, loopback_only=cfg.host in LOOPBACK)
+    app.add_middleware(AccessGuard, bind_host=cfg.host, token=cfg.access_token)
 
     def gateway_url(request: Request) -> str:
         return str(request.base_url).rstrip("/") + "/v1"
@@ -71,8 +36,9 @@ def register_control(app: FastAPI, gw, ui_dir: Path) -> None:
     @app.get("/health")
     async def health():
         return {"status": "healthy", "proxy": "AgentShield", "version": __version__, "circuit_tripped": circuit.is_tripped,
+                "auth": bool(cfg.access_token),
                 "upstream": cfg.upstream_url, "offline": bool(S.get("offline", "enabled")),
-                "endpoints": ["/v1/chat/completions", "/v1/messages", "/v1/embeddings", "/v1/completions", "/v1/models"]}
+                "endpoints": ["/v1/chat/completions", "/v1/responses", "/v1/messages", "/v1/embeddings", "/v1/completions", "/v1/models"]}
 
     @app.get("/api/stats")
     async def get_stats():
