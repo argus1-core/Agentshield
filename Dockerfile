@@ -3,13 +3,13 @@
 #     -e OPENAI_API_KEY=sk-... ghcr.io/argus1-core/custos:latest
 # The container listens on 0.0.0.0, so an access token is required for the
 # dashboard: set CUSTOS_TOKEN, or read the generated one from `docker logs`.
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 WORKDIR /src
 COPY pyproject.toml README.md LICENSE ./
 COPY custos ./custos
 RUN pip install --no-cache-dir --upgrade pip build && python -m build --wheel --outdir /dist
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 LABEL org.opencontainers.image.title="Custos" \
       org.opencontainers.image.description="Local-first gateway & human-in-the-loop firewall for AI agents" \
       org.opencontainers.image.source="https://github.com/argus1-core/Custos" \
